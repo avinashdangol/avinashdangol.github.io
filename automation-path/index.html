@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automation Path: free course</title>
+<meta name="description" content="Automation Path: a free beginner course to become a modern automation test engineer, from zero to your first job. Created by Avinash Dangol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly teacher, practical, plain English for beginners.
+   IDEA: a test-run report — each of the 8 steps is a test case that turns "passed" as you finish it.
+   PICTURE: the 8-step track as a live run board with progress, at the top.
+   COLOUR and TYPE: stone ground, black ink, brick accent, white panels; Schibsted Grotesk + JetBrains Mono for code.
+   LAYOUT: hero + run board, sticky step tabs, one module panel, then plan, capstone, job checklist. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece9e4);--mut:light-dark(#5b5750,#a8a29a);--pan:light-dark(#ffffff,#211f1c);--line:light-dark(#cfcac2,#3a3631);--acc:#c8371e;--acc2:light-dark(#c8371e,#ff6a4d);--ok:light-dark(#1f7a4a,#4cc488);--code:light-dark(#1b1a18,#0f0e0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 8px;font-weight:700}
+p{max-width:70ch;margin:0 0 12px}
+a{color:var(--acc2)}
+.lead{font-size:18px;color:var(--mut)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,4vw,48px);align-items:start}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px}
+.stats b{display:block;font-size:30px;line-height:1}
+.stats span{font-size:14px;color:var(--mut)}
+.board{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bhead b{font-size:clamp(28px,4vw,40px);line-height:1}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .5s}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.track button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:104px;padding:12px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:var(--bg)}
+.track button:focus-visible,.tabs a:focus-visible,.btn:focus-visible,.q button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.track button[aria-current=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.track small{display:block;font-size:13px;color:var(--mut)}
+.track strong{display:block;font-size:15px;line-height:1.25;margin:3px 0 8px}
+.mini{height:5px;background:var(--line);border-radius:4px;overflow:hidden}.mini i{display:block;height:100%;background:var(--ok)}
+.st{font-size:13px;margin-top:6px;color:var(--mut)}.st.pass{color:var(--ok);font-weight:700}
+.tabs{position:sticky;top:0;z-index:5;background:var(--ink);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.tabs a{flex:none;color:var(--bg);text-decoration:none;padding:10px 14px;border-radius:8px;font-size:15px;min-height:44px;display:flex;align-items:center}
+.tabs a.on{background:var(--acc);color:#fff}
+.mod{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.tag{font-size:13px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--mut)}
+.lessons{list-style:none;padding:0;margin:0}
+.lessons li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.lessons input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--ok)}
+.lessons label{cursor:pointer}.lessons span{display:block;font-size:14.5px;color:var(--mut)}
+.cbox{position:relative;margin:10px 0 16px}
+pre{overflow-x:auto;background:var(--code);color:#ece9e4;padding:16px;border-radius:10px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,monospace;margin:0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+p code,li code{background:var(--bg);padding:1px 5px;border-radius:4px}
+.cp{position:absolute;top:8px;right:8px;font:13px "Schibsted Grotesk",sans-serif;background:#2e2b27;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+ul.dots{padding-left:20px;margin:0 0 12px}ul.dots li{margin:4px 0}
+.task{border-left:4px solid var(--acc);padding:10px 14px;background:var(--bg);border-radius:0 8px 8px 0;margin:10px 0}
+.q{margin:14px 0;padding-top:12px;border-top:1px solid var(--line)}
+.q p{font-weight:600}
+.q button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.q button.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.q button.w{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.q .why{font-size:14.5px;color:var(--mut);display:none}.q.done .why{display:block}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+table{width:100%;border-collapse:collapse;background:var(--pan);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td:first-child{white-space:nowrap;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.checks{list-style:none;padding:0;margin:0}.checks li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.checks input{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+footer{background:var(--ink);color:var(--bg)}footer a{color:#ff8a70}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.top,.mod,.grid2{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(14px + 6.5em);white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-weight:400}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+html{scroll-padding-top:72px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Become an automation test engineer from zero</h1>
+   <p class="lead">A free, beginner-friendly course in 8 steps. You learn one stack well (TypeScript + Playwright), build a real project for GitHub, and prepare for interviews.</p>
+   <p>No experience needed. Plan for about 1 hour on weekdays and 3 hours at the weekend.</p>
+   <div class="stats"><div><b>8</b><span>steps</span></div><div><b>16</b><span>weeks</span></div><div><b>1</b><span>portfolio project</span></div><div><b>0 zł</b><span>all free tools</span></div></div>
+  </div>
+  <div class="board" aria-label="Your progress">
+   <div class="bhead"><div><b id="pct">0%</b> <span class="note">course done</span></div><span class="note" id="cnt">0 of 8 steps passed</span></div>
+   <div class="bar"><i id="pbar"></i></div>
+   <ul class="track" id="track"></ul>
+   <p class="note" style="margin:12px 0 0">Tick lessons to track progress. It is saved in this browser only.</p>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Course steps"></nav>
+
+<main>
+ <section class="band"><div class="wrap" id="module"></div></section>
+
+ <section class="band" id="plan" style="background:var(--pan)"><div class="wrap">
+  <h2>Your 16-week plan</h2>
+  <p>Follow it in order. If a week is busy, slow down — but do not skip the practice tasks. Practice is what gets you hired.</p>
+  <table class="stack"><thead><tr><th>Weeks</th><th>Step</th><th>Goal by the end</th></tr></thead><tbody id="plantb"></tbody></table>
+ </div></section>
+
+ <section class="band" id="capstone"><div class="wrap grid2">
+  <div>
+   <h2>Final project: your job-winning portfolio</h2>
+   <p>Recruiters want proof. Build this one project, put it on GitHub, and link it on your CV and LinkedIn.</p>
+   <ul class="dots">
+    <li><b>UI tests:</b> 10+ Playwright tests on <a href="https://www.saucedemo.com">saucedemo.com</a> — login, sort, add to cart, checkout, logout.</li>
+    <li><b>Framework:</b> Page Object Model, test data in a separate file, config with base URL.</li>
+    <li><b>API tests:</b> 5+ tests on <a href="https://restful-booker.herokuapp.com/apidoc/index.html">Restful Booker</a> — create, read, update, delete a booking.</li>
+    <li><b>Reports:</b> HTML report with screenshots and traces on failure.</li>
+    <li><b>CI/CD:</b> GitHub Actions runs all tests on every push.</li>
+    <li><b>README:</b> what it tests, how to run it, a screenshot of the report.</li>
+    <li><b>AI bonus:</b> one folder showing test cases you generated with AI and then reviewed and fixed.</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3 style="margin-top:0">Project folder structure</h3>
+   <div class="cbox"><button class="cp">Copy</button><pre>playwright-portfolio/
+├── .github/workflows/tests.yml
+├── pages/
+│   ├── LoginPage.ts
+│   ├── InventoryPage.ts
+│   └── CheckoutPage.ts
+├── tests/
+│   ├── ui/login.spec.ts
+│   ├── ui/checkout.spec.ts
+│   └── api/booking.spec.ts
+├── test-data/users.json
+├── playwright.config.ts
+├── package.json
+└── README.md</pre></div>
+   <p class="note">Name the repo clearly, for example <code>playwright-saucedemo-framework</code>, and pin it on your GitHub profile.</p>
+  </div>
+ </div></section>
+
+ <section class="band" id="job" style="background:var(--pan)"><div class="wrap grid2">
+  <div>
+   <h2>Job-ready checklist</h2>
+   <p>When you can tick all of these, start applying — every day, 5 good applications.</p>
+   <ul class="checks" id="jobchecks"></ul>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Where to apply (Poland and remote)</h3>
+   <ul class="dots">
+    <li><a href="https://justjoin.it">justjoin.it</a> — filter "Testing", tick English.</li>
+    <li><a href="https://nofluffjobs.com">nofluffjobs.com</a> — shows salary in every offer.</li>
+    <li><a href="https://www.pracuj.pl">pracuj.pl</a> and <a href="https://www.linkedin.com/jobs">LinkedIn Jobs</a>.</li>
+   </ul>
+   <h3>Job titles to search</h3>
+   <p>Junior QA Engineer, Junior Test Automation Engineer, QA Automation Intern, Software Tester, Junior SDET.</p>
+   <h3>CV tips</h3>
+   <ul class="dots">
+    <li>Put a "Projects" section near the top with your GitHub link.</li>
+    <li>List the stack: TypeScript, Playwright, Postman, Git, GitHub Actions.</li>
+    <li>Turn past jobs into QA skills: checking details, training people, solving customer problems.</li>
+   </ul>
+  </div>
+ </div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <p><b>Automation Path</b> — free course created by Avinash Dangol. Also see <a href="https://avinashdangol.github.io/qa-path/">QA Path</a> for manual testing basics.</p>
+ <p class="note" style="color:inherit;opacity:.7">Practice sites and tools linked here belong to their owners. Check each tool's own docs for the latest version.</p>
+</div></footer>
+
+<script>
+{
+const M=[
+{id:'programming',t:'Programming knowledge',w:'Weeks 1–3',sum:'Learn enough TypeScript to write clean tests. You do not need to be a developer — you need to read and write simple code with confidence.',
+why:'Every automation tool is code. Companies in 2026 mostly ask for JavaScript/TypeScript or Java. We use TypeScript because Playwright works best with it and it is easy to start. If a job asks for Java, the ideas are the same.',
+L:[['Install tools','Node.js (LTS), VS Code, and the Playwright extension.'],['Variables and types','string, number, boolean, arrays, objects.'],['Conditions and loops','if / else, for, for...of.'],['Functions','Inputs, return values, arrow functions.'],['OOP concepts','Class, object, constructor. The 4 ideas: encapsulation, inheritance, polymorphism, abstraction.'],['Data structures','Array, object, Map, Set — when to use each.'],['async / await','Why every Playwright step uses await.']],
+code:`// Variables and types
+const site: string = 'https://www.saucedemo.com';
+let attempts: number = 0;
+const users: string[] = ['standard_user', 'problem_user'];
+
+// Function
+function isValidEmail(email: string): boolean {
+  return email.includes('@') && email.includes('.');
+}
+
+// Class (OOP)
+class User {
+  constructor(public name: string, private password: string) {}
+  greet(): string {
+    return \`Hi, \${this.name}\`;
+  }
+}
+
+// async / await — every Playwright action is async
+async function pause(ms: number): Promise<void> {
+  await new Promise(resolve => setTimeout(resolve, ms));
+}`,
+tasks:['Write a function that returns the biggest number in an array.','Write a function that checks if a word is a palindrome ("level").','Create a class BankAccount with deposit() and withdraw(). Withdraw must fail if money is not enough.'],
+res:[['javascript.info','https://javascript.info'],['TypeScript Handbook','https://www.typescriptlang.org/docs/handbook/intro.html'],['freeCodeCamp JavaScript','https://www.freecodecamp.org/learn']],
+Q:[['Why do we write await before page.click()?',['To make the code faster','Because the action is asynchronous and we must wait for it to finish','It is only for style'],1,'Browser actions take time. await waits for each step before the next one.'],
+['Which is an OOP idea?',['Encapsulation','Compilation','Indentation'],0,'Encapsulation means keeping data and the methods that use it together in a class.']]},
+
+{id:'tools',t:'Automation tools',w:'Weeks 4–5',sum:'Learn Playwright deeply. Know what Selenium and Cypress are, so you can talk about them in interviews.',
+why:'Playwright is fast, free, works with Chrome, Firefox and Safari engines, and waits for elements automatically — fewer flaky tests. Selenium is still in many older companies; Cypress is popular with front-end teams.',
+L:[['Install Playwright','Run npm init playwright@latest in a new folder.'],['Your first test','test(), page.goto(), expect().'],['Locators','getByRole, getByLabel, getByPlaceholder, getByText, getByTestId. Prefer these over CSS/XPath.'],['Actions','click, fill, check, selectOption, hover, press.'],['Assertions','toBeVisible, toHaveText, toHaveURL, toHaveCount.'],['Codegen and UI mode','npx playwright codegen and npx playwright test --ui.'],['Trace viewer','See every step, screenshot and network call of a failed test.'],['Selenium vs Cypress vs Playwright','Know 3 differences for interviews.']],
+code:`import { test, expect } from '@playwright/test';
+
+test('user can log in', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+
+  await expect(page).toHaveURL(/inventory/);
+  await expect(page.getByText('Products')).toBeVisible();
+});
+
+// Run in terminal:
+//   npx playwright test            run all tests
+//   npx playwright test --ui       watch tests step by step
+//   npx playwright codegen https://www.saucedemo.com
+//   npx playwright show-report     open the HTML report`,
+tasks:['Automate login with a wrong password and check the error message.','Add 2 products to the cart and check the cart badge shows 2.','On the-internet.herokuapp.com automate checkboxes, dropdown and file upload.'],
+res:[['Playwright docs','https://playwright.dev/docs/intro'],['Sauce Demo (practice)','https://www.saucedemo.com'],['The Internet (practice)','https://the-internet.herokuapp.com']],
+Q:[['Which locator does Playwright recommend first?',['XPath','getByRole','Long CSS chains'],1,'getByRole finds elements the way a user sees them, so tests break less.'],
+['What does the trace viewer help with?',['Writing CSS','Debugging a failed test step by step','Deploying the app'],1,'It records actions, screenshots, console and network so you can see why a test failed.']]},
+
+{id:'framework',t:'Framework design',w:'Weeks 6–7',sum:'Organise tests so a team can grow them: Page Object Model, test data, config, reports and logs.',
+why:'"Explain your framework" is the most common automation interview question. A clean structure shows you can work in a real team.',
+L:[['Page Object Model (POM)','One class per page; tests call methods, not raw locators.'],['Config file','baseURL, browsers, retries, screenshots, video in playwright.config.ts.'],['Fixtures','Reuse setup (for example, a logged-in page) across tests.'],['Data-driven tests','Run the same test with many inputs from an array or JSON.'],['Hybrid framework','POM + data-driven + reusable helpers together.'],['Reporting and logging','HTML report, screenshots, traces; Allure as an extra.'],['Login once','Save login state with storageState so tests run faster.']],
+code:`// pages/LoginPage.ts
+import { Page, Locator } from '@playwright/test';
+
+export class LoginPage {
+  readonly username: Locator;
+  readonly password: Locator;
+  readonly loginBtn: Locator;
+  readonly error: Locator;
+
+  constructor(private page: Page) {
+    this.username = page.getByPlaceholder('Username');
+    this.password = page.getByPlaceholder('Password');
+    this.loginBtn = page.getByRole('button', { name: 'Login' });
+    this.error = page.locator('[data-test="error"]');
+  }
+
+  async goto() { await this.page.goto('/'); }
+
+  async login(user: string, pass: string) {
+    await this.username.fill(user);
+    await this.password.fill(pass);
+    await this.loginBtn.click();
+  }
+}
+
+// tests/login.spec.ts  (data-driven)
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
+
+const bad = [
+  { user: 'locked_out_user', pass: 'secret_sauce', msg: 'locked out' },
+  { user: 'standard_user',   pass: 'wrong',        msg: 'do not match' },
+];
+
+for (const d of bad) {
+  test(\`login fails for \${d.user}\`, async ({ page }) => {
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(d.user, d.pass);
+    await expect(login.error).toContainText(d.msg);
+  });
+}
+
+// playwright.config.ts (part)
+// use: { baseURL: 'https://www.saucedemo.com',
+//        screenshot: 'only-on-failure', video: 'retain-on-failure',
+//        trace: 'on-first-retry' },
+// reporter: [['html'], ['list']]`,
+tasks:['Create InventoryPage and CartPage classes for Sauce Demo.','Move test users into test-data/users.json and read them in tests.','Turn on screenshots on failure, break a test on purpose, and look at the report.'],
+res:[['Page Object Models','https://playwright.dev/docs/pom'],['Fixtures','https://playwright.dev/docs/test-fixtures'],['Authentication (storageState)','https://playwright.dev/docs/auth']],
+Q:[['What is the main benefit of POM?',['Tests run on more browsers','If a locator changes you fix it in one place','It removes the need for assertions'],1,'Locators live in the page class, so one change fixes every test that uses them.'],
+['A data-driven test means…',['One test runs with many sets of input data','Tests are stored in a database','Tests only check data, not UI'],0,'Same steps, different inputs — less code, more coverage.']]},
+
+{id:'api',t:'API testing',w:'Weeks 8–9',sum:'Test the back end directly: REST basics, Postman by hand, then automate with Playwright.',
+why:'API tests are fast and stable. Almost every QA job ad lists Postman or REST API testing.',
+L:[['How REST works','Request, response, endpoint, headers, body (JSON).'],['HTTP methods','GET read, POST create, PUT/PATCH update, DELETE remove.'],['Status codes','200 OK, 201 Created, 400 Bad Request, 401/403 auth, 404 Not Found, 500 Server Error.'],['Postman','Collections, environments and variables, test scripts.'],['Auth','Tokens and API keys in headers.'],['Playwright API testing','The request fixture: get, post, put, delete.'],['Mix UI + API','Create data with API, then check it in the UI.']],
+code:`import { test, expect } from '@playwright/test';
+
+const API = 'https://jsonplaceholder.typicode.com';
+
+test('GET a post', async ({ request }) => {
+  const res = await request.get(\`\${API}/posts/1\`);
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  expect(body.id).toBe(1);
+});
+
+test('POST creates a post', async ({ request }) => {
+  const res = await request.post(\`\${API}/posts\`, {
+    data: { title: 'QA', body: 'learning API tests', userId: 1 },
+  });
+  expect(res.status()).toBe(201);
+  expect((await res.json()).title).toBe('QA');
+});
+
+// Postman — Tests tab
+// pm.test("Status is 200", () => pm.response.to.have.status(200));
+// pm.test("Has id 1", () => pm.expect(pm.response.json().id).to.eql(1));`,
+tasks:['In Postman, build a collection for Restful Booker: get token, create, get, update, delete a booking.','Add test scripts to each Postman request.','Write the same 5 checks with Playwright request.'],
+res:[['Postman Learning Center','https://learning.postman.com'],['Playwright API testing','https://playwright.dev/docs/api-testing'],['Restful Booker API','https://restful-booker.herokuapp.com/apidoc/index.html']],
+Q:[['Which status code means "created"?',['200','201','404'],1,'201 Created is the usual answer to a successful POST.'],
+['Which method updates a whole record?',['GET','PUT','DELETE'],1,'PUT replaces the record; PATCH changes only some fields.']]},
+
+{id:'cicd',t:'CI/CD integration',w:'Week 10',sum:'Make your tests run automatically on every code change, in the cloud.',
+why:'Tests are only useful if they run all the time. Teams expect you to know how tests fit into the pipeline. GitHub Actions is the easiest place to start; Jenkins and Azure DevOps follow the same idea.',
+L:[['What CI/CD means','Continuous Integration: build and test on every push. Continuous Delivery: ship safely.'],['GitHub Actions','Workflow file, triggers (push, pull_request), jobs, steps.'],['Run Playwright in CI','Install browsers, run tests, upload the report.'],['Secrets','Store passwords and tokens in repository secrets, never in code.'],['Jenkins basics','Job, pipeline, Jenkinsfile — know the words.'],['Azure DevOps basics','Pipelines with YAML — same idea as GitHub Actions.']],
+code:`# .github/workflows/tests.yml
+name: Playwright Tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/`,
+tasks:['Add this workflow to your project and push. Watch it run in the Actions tab.','Break one test on purpose, push, and download the report from the failed run.','Add a status badge to your README.'],
+res:[['Playwright CI guide','https://playwright.dev/docs/ci-intro'],['GitHub Actions docs','https://docs.github.com/en/actions'],['Jenkins pipeline tour','https://www.jenkins.io/doc/pipeline/tour/getting-started/']],
+Q:[['Where should you keep a test password in CI?',['In the test file','In repository secrets','In the README'],1,'Secrets are encrypted and hidden from logs.'],
+['Why use if: always() on the report upload?',['So the report uploads even when tests fail','To make tests pass','To run on Windows'],0,'You need the report most when something failed.']]},
+
+{id:'git',t:'Version control',w:'Week 11',sum:'Use Git and GitHub like a team member: commits, branches, pull requests.',
+why:'Every team uses Git. Your GitHub profile is also your public portfolio — recruiters look at it.',
+L:[['Git basics','init, status, add, commit, log.'],['GitHub','Create a repo, push, clone, pull.'],['Branches','Create a feature branch for each change.'],['Pull requests','Open a PR, review, merge.'],['Merge conflicts','What they are and how to fix them in VS Code.'],['.gitignore','Ignore node_modules, test-results, playwright-report.'],['Branching strategies','Feature branch, GitFlow, trunk-based — one line each.']],
+code:`git init
+git add .
+git commit -m "Add login tests with POM"
+git branch -M main
+git remote add origin https://github.com/<you>/playwright-portfolio.git
+git push -u origin main
+
+# new feature on its own branch
+git checkout -b feature/checkout-tests
+git add .
+git commit -m "Add checkout tests"
+git push -u origin feature/checkout-tests
+# then open a Pull Request on GitHub and merge it
+
+# .gitignore
+node_modules/
+test-results/
+playwright-report/`,
+tasks:['Push your project to GitHub with a clear README.','Make one change on a branch and merge it with a pull request.','Create a merge conflict on purpose and fix it.'],
+res:[['Git handbook (GitHub)','https://docs.github.com/en/get-started/using-git/about-git'],['Learn Git Branching (game)','https://learngitbranching.js.org'],['Pro Git book','https://git-scm.com/book/en/v2']],
+Q:[['Which command saves a snapshot locally?',['git push','git commit','git clone'],1,'commit saves locally; push sends it to GitHub.'],
+['Why use a feature branch?',['To work without breaking main','To delete history','To make tests faster'],0,'Changes are reviewed in a pull request before they reach main.']]},
+
+{id:'ai',t:'AI-assisted automation',w:'Week 12',sum:'Use AI to work faster — test ideas, code drafts, debugging — and always check what it gives you.',
+why:'In 2026 teams expect testers to use AI tools well. The skill is not "AI writes everything"; it is giving clear prompts and reviewing the result like a QA person.',
+L:[['AI test generation','Turn a user story into test cases (positive, negative, edge cases).'],['AI code drafts','Ask for a Page Object or a test, then run it and fix it.'],['Self-healing locators','Tools that find an element again when its locator changes. Know the idea and the risk: a test can "heal" onto the wrong element.'],['Playwright + AI','Playwright has AI helpers (test agents and MCP) that can plan, generate and repair tests. Try them on your project.'],['Prompt engineering for QA','Role + context + task + format + rules.'],['Safe use','Never paste company secrets or real customer data. Verify every selector and assertion.']],
+code:`PROMPT TEMPLATE FOR QA
+
+Role: You are a senior QA engineer.
+Context: Web shop https://www.saucedemo.com. User story:
+  "As a user I can add products to the cart and check out."
+Task: Write test cases for this story.
+Format: Table with ID, title, steps, test data, expected result.
+Rules: Include positive, negative and edge cases.
+       Mark which ones are good for automation.
+
+FOLLOW-UP PROMPT
+
+Write a Playwright TypeScript test for case TC-03
+using the Page Object Model. Use getByRole or
+getByPlaceholder locators only. Explain each line.`,
+tasks:['Use the prompt above, then review the AI cases: remove wrong ones, add missing ones.','Ask AI to write a Page Object; run it and fix anything that fails. Write down what AI got wrong.','Ask AI to explain a failing test from its error message and trace.'],
+res:[['Playwright docs (search "agents" and "MCP")','https://playwright.dev'],['Prompt engineering guide (Anthropic)','https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview']],
+Q:[['What is the biggest risk of AI-written tests?',['They are too short','Wrong selectors or wrong expected results that look correct','They cannot use TypeScript'],1,'AI can sound confident and still be wrong. A QA person must review.'],
+['Which should you never paste into a public AI tool?',['A practice site URL','Real customer data or company secrets','A TypeScript error message'],1,'Protect data — use fake or masked examples.']]},
+
+{id:'interview',t:'Interview preparation',w:'Weeks 13–16',sum:'Practise real questions, explain your framework, solve small coding tasks, and do mock interviews.',
+why:'Many people know the tools but fail the interview because they cannot explain their work. Practise out loud.',
+L:[['Testing basics','SDLC vs STLC, test case vs test scenario, severity vs priority, bug life cycle, smoke vs regression.'],['Real-time scenarios','Flaky tests, dynamic elements, iframes, new tabs, file upload, waits.'],['Framework questions','Explain your project in 2 minutes: structure, POM, data, reports, CI.'],['Coding challenges','Reverse a string, count characters, find duplicates, palindrome, sort an array.'],['API questions','Status codes, PUT vs PATCH, how you test an API.'],['Behaviour questions','Tell me about a problem you solved; use the STAR method.'],['Mock interviews','Record yourself, practise with a friend, or ask AI to interview you.']],
+code:`// Coding challenge: count each character
+function countChars(text: string): Record<string, number> {
+  const count: Record<string, number> = {};
+  for (const ch of text) {
+    count[ch] = (count[ch] || 0) + 1;
+  }
+  return count;
+}
+console.log(countChars('playwright')); // { p:1, l:1, a:1, y:1, ... }
+
+// Coding challenge: find duplicates
+function duplicates(arr: number[]): number[] {
+  const seen = new Set<number>();
+  const dup = new Set<number>();
+  for (const n of arr) (seen.has(n) ? dup : seen).add(n);
+  return [...dup];
+}
+console.log(duplicates([1, 2, 2, 3, 3, 3])); // [2, 3]`,
+tasks:['Write a 2-minute answer to "Explain your framework" and say it out loud 5 times.','Answer: "How do you handle a flaky test?" (find the cause, use proper waits and stable locators, check test data, use retries only as a last step).','Do 3 mock interviews and write down questions you could not answer.'],
+res:[['Playwright best practices','https://playwright.dev/docs/best-practices'],['ISTQB Foundation syllabus','https://www.istqb.org'],['LeetCode easy problems','https://leetcode.com/problemset/']],
+Q:[['Severity vs priority:',['They mean the same','Severity = impact on the system; priority = how soon to fix','Priority is set by the tester only'],1,'A typo on the home page: low severity, high priority.'],
+['Best first step for a flaky test?',['Add a long fixed wait','Find the real cause using the trace','Delete the test'],1,'Fixed waits hide problems. Find why it fails sometimes.']]}
+];
+const JOB=['I can write TypeScript functions and classes without copying','I can write Playwright tests with good locators and assertions','My project uses Page Object Model and test data files','I can test an API in Postman and with Playwright','My tests run in GitHub Actions on every push','My GitHub has a clean README and pinned project','I can explain my framework in 2 minutes','I have done at least 3 mock interviews','My CV lists the stack and links my GitHub','I have an updated LinkedIn with "QA Automation" in the headline'];
+
+const KEY='autopath-v1';let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const done=(m)=>m.L.filter((_,i)=>S[m.id+'-'+i]).length;
+let cur=0;
+
+function track(){
+ const passed=M.filter(m=>done(m)===m.L.length).length;
+ const total=M.reduce((a,m)=>a+m.L.length,0),got=M.reduce((a,m)=>a+done(m),0);
+ const p=Math.round(got/total*100);
+ document.getElementById('pct').textContent=p+'%';
+ document.getElementById('pbar').style.width=p+'%';
+ document.getElementById('cnt').textContent=passed+' of 8 steps passed';
+ document.getElementById('track').innerHTML=M.map((m,i)=>{const d=done(m),pc=Math.round(d/m.L.length*100),ps=d===m.L.length;
+  return `<li><button data-i="${i}" aria-current="${i===cur}"><small>Step ${i+1}</small><strong>${esc(m.t)}</strong><div class="mini"><i style="width:${pc}%"></i></div><div class="st${ps?' pass':''}">${ps?'Passed':d?d+' of '+m.L.length+' lessons':'Not started'}</div></button></li>`}).join('');
+ document.getElementById('tabs').innerHTML=M.map((m,i)=>`<a href="#${m.id}" class="${i===cur?'on':''}">${i+1}. ${esc(m.t)}</a>`).join('')+'<a href="#plan">Plan</a><a href="#capstone">Project</a><a href="#job">Get the job</a>';
+}
+function show(){
+ const m=M[cur];
+ document.getElementById('module').innerHTML=`<div class="mod"><div class="panel">
+ <h2>Step ${cur+1}: ${esc(m.t)}</h2><div class="meta"><span class="tag">${esc(m.w)}</span><span class="tag">${m.L.length} lessons</span></div>
+ <p class="lead">${esc(m.sum)}</p><p><b>Why it matters:</b> ${esc(m.why)}</p>
+ <h3>Lessons</h3><ul class="lessons">${m.L.map((l,i)=>`<li><input type="checkbox" id="${m.id}-${i}" ${S[m.id+'-'+i]?'checked':''}><label for="${m.id}-${i}"><b>${esc(l[0])}</b><span>${esc(l[1])}</span></label></li>`).join('')}</ul>
+ <h3>Example</h3><div class="cbox"><button class="cp">Copy</button><pre>${esc(m.code)}</pre></div>
+ <h3>Practice tasks</h3>${m.tasks.map(t=>`<div class="task">${esc(t)}</div>`).join('')}
+ <div class="nav">${cur>0?`<a class="btn ghost" href="#${M[cur-1].id}" style="text-decoration:none">← ${esc(M[cur-1].t)}</a>`:'<span></span>'}${cur<7?`<a class="btn" href="#${M[cur+1].id}" style="text-decoration:none">Next: ${esc(M[cur+1].t)} →</a>`:'<a class="btn" href="#capstone" style="text-decoration:none">Start the final project →</a>'}</div>
+ </div><aside><div class="panel"><h3 style="margin-top:0">Quick quiz</h3>${m.Q.map((q,qi)=>`<div class="q" data-q="${qi}"><p>${esc(q[0])}</p>${q[1].map((o,oi)=>`<button data-o="${oi}">${esc(o)}</button>`).join('')}<div class="why">${esc(q[3])}</div></div>`).join('')}
+ <h3>Free resources</h3><ul class="dots">${m.res.map(r=>`<li><a href="${esc(r[1])}">${esc(r[0])}</a></li>`).join('')}</ul></div></aside></div>`;
+}
+function route(){
+ const h=location.hash.slice(1),i=M.findIndex(m=>m.id===h);
+ if(i>=0){cur=i;show();track();document.getElementById('module').scrollIntoView({block:'start'})}
+}
+document.getElementById('plantb').innerHTML=M.map((m,i)=>`<tr><td>${esc(m.w)}</td><td>${i+1}. ${esc(m.t)}</td><td>${esc(m.sum)}</td></tr>`).join('');
+document.getElementById('jobchecks').innerHTML=JOB.map((j,i)=>`<li><input type="checkbox" id="job-${i}" ${S['job-'+i]?'checked':''}><label for="job-${i}">${esc(j)}</label></li>`).join('');
+
+document.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){S[t.id]=t.checked;save();track()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#track button');if(b){location.hash=M[+b.dataset.i].id;return}
+ const c=e.target.closest('.cp');if(c){const txt=c.nextElementSibling.textContent;navigator.clipboard.writeText(txt).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)}).catch(()=>{c.textContent='Select and copy';});return}
+ const o=e.target.closest('.q button');if(o){const box=o.closest('.q'),q=M[cur].Q[+box.dataset.q],ok=q[2];
+  box.querySelectorAll('button').forEach((x,xi)=>{x.classList.remove('r','w');if(xi===ok)x.classList.add('r')});
+  if(+o.dataset.o!==ok)o.classList.add('w');box.classList.add('done')}
+});
+window.addEventListener('hashchange',route);
+const h0=location.hash.slice(1),i0=M.findIndex(m=>m.id===h0);if(i0>=0)cur=i0;
+show();track();
+}
+</script>
+</body>
+</html>

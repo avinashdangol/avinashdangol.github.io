@@ -329,8 +329,9 @@ const today=()=>dstr(new Date());
 const daysBack=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
 const KEY="paali-v1",PIN="1234";
 const DEF=[{code:"01",name:"Ram Shrestha"},{code:"11",name:"Avinash"},{code:"22",name:"Sita Maharjan"},{code:"35",name:"Bikash Tamang"}];
-let S={lang:"en",limit:30,biz:"Himalaya Café · Thamel",staff:DEF.slice(),all:[]};
+let S={lang:"en",limit:30,biz:"Makhamali Cafe",staff:DEF.slice(),all:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.staff)S=Object.assign(S,s)}catch(e){}
+if(S.biz==="Himalaya Café · Thamel")S.biz="Makhamali Cafe";
 const wk=()=>daysBack(6);
 S.all=(S.all||[]).filter(x=>x.day>=daysBack(13));
 let db=null,sync="local",unP=null,wait=null,code="",timer=null,unlocked=false,tab="live",range="today",day=today();

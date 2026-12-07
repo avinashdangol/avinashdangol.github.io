@@ -22,10 +22,16 @@ h1,h2,h3{font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0;text-wra
 button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
 [hidden]{display:none!important}
+#app{container:app/inline-size}
+/* phone held upright: manager screens are shown turned sideways (landscape) */
+body.rotm{overflow:hidden}
+body.rotm #app{position:fixed;top:0;left:0;width:100vh;width:100dvh;height:100vw;overflow:auto;overscroll-behavior:contain;transform:rotate(90deg) translateY(-100%);transform-origin:top left}
+body.rotm .bar{position:static}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="app">
 
 <style>
 .bar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
@@ -216,8 +222,8 @@ input,select{font:inherit;font-size:16px;padding:9px 12px;border-radius:8px;bord
 .del{border:0;background:none;color:var(--mut);min-width:44px;min-height:36px}
 .note{font-size:13px;color:var(--mut);margin:12px 0 0}
 .lbl{font-size:13px;color:var(--mut);font-weight:600;display:block;margin:14px 0 4px}
-@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@container app (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container app (max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 </style>
 <section id="vMgr" class="mv" hidden>
   <div class="wrap">
@@ -269,6 +275,7 @@ input,select{font:inherit;font-size:16px;padding:9px 12px;border-radius:8px;bord
   </div>
 </section>
 
+</div>
 <script>
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 {
@@ -442,7 +449,7 @@ const view=()=>location.hash==="#manager"?"manager":"kiosk";
 function route(){const m=view()==="manager";$("vKiosk").hidden=m;$("vLock").hidden=!m||unlocked;$("vMgr").hidden=!m||!unlocked;
   $("tK").removeAttribute("aria-current");$("tM").removeAttribute("aria-current");$(m?"tM":"tK").setAttribute("aria-current","page");render()}
 window.addEventListener("hashchange",route);
-function fit(){const sm=Math.min(innerWidth,innerHeight)<=540,k=view()==="kiosk";document.body.classList.toggle("fit",sm&&k);document.body.classList.toggle("rot",sm&&k&&innerHeight>innerWidth)}
+function fit(){const sm=Math.min(innerWidth,innerHeight)<=540,k=view()==="kiosk";document.body.classList.toggle("fit",sm&&k);document.body.classList.toggle("rot",sm&&k&&innerHeight>innerWidth);document.body.classList.toggle("rotm",sm&&!k&&innerHeight>innerWidth)}
 window.addEventListener("resize",fit);window.addEventListener("orientationchange",fit);window.addEventListener("hashchange",fit);
 function render(){
   document.documentElement.lang=S.lang;

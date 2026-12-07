@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YatraBus – Bus Booking</title>
+<meta name="claude:search" content="An online bus ticket booking prototype in English and Nepali for routes from Kathmandu to Pokhara, Chitwan, Nuwakot and Dhading and back. Pick a route and date, compare buses by number, departure time, type and fare, choose seats on a seat map with reserved women and priority seats, and get an e-ticket. Crimson and deep blue, like a bus counter ticket; similar to redBus or a bus sewa booking site.">
+<meta name="description" content="Book bus seats online: Kathmandu to Pokhara, Chitwan, Nuwakot, Dhading. बस टिकट अनलाइन बुक गर्नुहोस्।">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, practical counter-clerk; fast to use on a phone, in English or Nepali
+   IDEA: a Nepali bus counter ticket — crimson stub, perforated edge, seat chart
+   PICTURE: the booking tool itself, with a live seat map and e-ticket
+   COLOUR and TYPE: flag crimson + deep blue, white ground; Mukta (Latin + Devanagari)
+   LAYOUT: search bar, bus list, seat map + form side by side, stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1226);--ink:light-dark(#14182b,#eef0f8);--mut:light-dark(#5b6178,#a4abc4);--red:#dc143c;--blue:light-dark(#003893,#5b8cff);--card:light-dark(#f4f6fb,#151d38);--line:light-dark(#dde1ec,#263052);--wom:light-dark(#c2185b,#ff6fa8);--pri:light-dark(#00796b,#4fd1c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+.price,.time{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding:18px 0 70px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:var(--red);clip-path:polygon(0 60%,100% 0,100% 100%,0 100%)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:26px;letter-spacing:-.5px}.logo span{color:#ffd0d8}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:1.5px solid #ffffff66;border-radius:99px;padding:6px 16px;min-height:44px}
+nav button.on{background:#fff;color:#003893;border-color:#fff;font-weight:600}
+nav .lang{border-color:#fff;font-weight:600}
+.hero{margin-top:22px;font-size:clamp(30px,5vw,46px);font-weight:800;max-width:760px}
+.sub{color:#d8e2ff;margin:6px 0 0;max-width:600px}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><div class="logo">Yatra<span>Bus</span></div>
+   <nav><button id="tabBook" class="on" data-t="tabBook"></button><button id="tabMine" data-t="tabMine"></button><button id="lang" class="lang" aria-label="Change language"></button></nav></div>
+  <h1 class="hero" data-t="hero"></h1>
+  <p class="sub" data-t="sub"></p>
+ </div>
+</header>
+
+<style>
+.search{background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px #00389322;padding:16px;margin-top:-34px;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600}
+select,input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px}
+.swap{min-height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:20px}
+.go{min-height:48px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:800;padding:0 26px}
+.note{font-size:13px;color:var(--mut);margin:8px 2px 0}
+@media(max-width:760px){.search{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}.search .d,.search .go{grid-column:1/-1}}
+</style>
+<main class="wrap" id="bookView">
+ <form class="search" id="sf">
+  <div><label for="from" data-t="from"></label><select id="from"></select></div>
+  <button type="button" class="swap" id="swap" aria-label="Swap">⇄</button>
+  <div><label for="to" data-t="to"></label><select id="to"></select></div>
+  <div class="d"><label for="date" data-t="date"></label><input type="date" id="date"></div>
+  <button class="go" data-t="search"></button>
+ </form>
+ <p class="note" data-t="sample"></p>
+
+<style>
+.res{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.res h2{font-size:24px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 14px;min-height:40px;font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bus{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--red);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:var(--card)}
+.bus.sel{border-color:var(--blue);border-left-color:var(--blue);box-shadow:0 6px 20px #00389326}
+.op{font-weight:800;font-size:18px}
+.plate{display:inline-block;margin-top:4px;background:var(--red);color:#fff;border-radius:6px;padding:0 8px;font-weight:600;font-size:14px;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;color:var(--blue);font-weight:600;margin-left:6px}
+.legs{display:flex;align-items:center;gap:10px}
+.legs .time{font-size:24px;font-weight:800}
+.legs small{display:block;color:var(--mut);font-size:13px;line-height:1.2}
+.dur{flex:1;text-align:center;color:var(--mut);font-size:13px;border-bottom:2px dashed var(--line);padding-bottom:2px}
+.buy{text-align:right}.buy .price{font-size:22px;font-weight:800}
+.buy small{display:block;color:var(--mut);font-size:13px}
+.pick{margin-top:6px;min-height:44px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;padding:0 18px}
+.pick:disabled{opacity:.4;cursor:not-allowed}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:640px){.bus{grid-template-columns:minmax(0,1fr)}.buy{text-align:left;display:flex;justify-content:space-between;align-items:center}}
+</style>
+ <div class="res"><h2 id="resTitle"></h2><div class="filters" id="filters"></div></div>
+ <div id="list"></div>
+
+<style>
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:18px 0 40px;scroll-margin-top:12px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.panel h3{font-size:20px;margin-bottom:10px}
+.coach{max-width:300px;margin:0 auto;border:2px solid var(--line);border-radius:30px 30px 12px 12px;padding:14px}
+.drv{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.row{display:grid;gap:7px;margin-bottom:7px}
+.st{min-height:44px;border-radius:8px 8px 4px 4px;border:1.5px solid var(--blue);background:var(--bg);font-size:13px;font-weight:600;line-height:1}
+.st small{display:block;font-size:10px;font-weight:600;margin-top:2px}
+.st.w{border-color:var(--wom);color:var(--wom);background:light-dark(#fde8f0,#3a1426)}
+.st.p{border-color:var(--pri);color:var(--pri);background:light-dark(#e0f4f1,#0f2f2b)}
+.st.x{background:var(--line);border-color:var(--line);color:var(--mut);cursor:not-allowed;text-decoration:line-through}
+.st.on{background:var(--red);border-color:var(--red);color:#fff}
+.key{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);justify-content:center;margin-top:10px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1.5px solid var(--blue)}
+.law{font-size:13px;color:var(--mut);background:var(--card);border-radius:10px;padding:10px 12px;margin-top:12px}
+.f2{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sum{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum .tot{font-weight:800;font-size:19px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);font-size:15px;display:flex;gap:8px;align-items:center;min-height:48px;cursor:pointer;font-weight:400}
+.opt input{width:auto;min-height:0;margin:0}
+.err{color:var(--red);font-size:14px;min-height:20px}
+@media(max-width:760px){.book{grid-template-columns:minmax(0,1fr)}}
+</style>
+ <section class="book" id="book" hidden>
+  <div class="panel"><h3 data-t="chooseSeats"></h3><div class="coach" id="coach"></div>
+   <div class="key"><span><i></i><b data-t="kFree"></b></span><span><i style="background:var(--red);border-color:var(--red)"></i><b data-t="kYours"></b></span><span><i style="background:var(--line);border-color:var(--line)"></i><b data-t="kBooked"></b></span><span><i style="border-color:var(--wom)"></i><b data-t="kWomen"></b></span><span><i style="border-color:var(--pri)"></i><b data-t="kPri"></b></span></div>
+   <p class="law" data-t="law"></p></div>
+  <form class="panel f2" id="pf">
+   <h3 data-t="passenger"></h3>
+   <div><label for="pn" data-t="name"></label><input id="pn" autocomplete="name"></div>
+   <div class="two">
+    <div><label for="pp" data-t="mobile"></label><input id="pp" inputmode="tel" placeholder="98XXXXXXXX"></div>
+    <div><label for="pg" data-t="gender"></label><select id="pg"></select></div></div>
+   <div><label for="bp" data-t="boarding"></label><select id="bp"></select></div>
+   <label class="opt" id="priBox" hidden><input type="checkbox" id="pri"><span data-t="priCheck"></span></label>
+   <div class="sum" id="sum"></div>
+   <div><label data-t="payment"></label><div class="pay">
+    <label class="opt"><input type="radio" name="pm" value="esewa" checked><span data-t="esewa"></span></label>
+    <label class="opt"><input type="radio" name="pm" value="khalti"><span data-t="khalti"></span></label>
+    <label class="opt"><input type="radio" name="pm" value="counter"><span data-t="counter"></span></label></div></div>
+   <div class="err" id="err" role="alert"></div>
+   <button class="go" data-t="confirm"></button>
+   <p class="note" style="margin:0" data-t="noPay"></p>
+  </form>
+ </section>
+</main>
+
+<style>
+.mine{padding-top:28px;padding-bottom:40px}
+.mine h2{font-size:28px;margin-bottom:14px}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) 160px;border-radius:16px;overflow:hidden;margin-bottom:16px;box-shadow:0 8px 24px #00389322;background:var(--card)}
+.tk .m{padding:16px 18px}
+.tk .m .r{font-size:22px;font-weight:800}
+.tk .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin-top:10px;font-size:15px}
+.tk .g b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.tk .s{background:var(--red);color:#fff;padding:16px;border-left:3px dashed #fff;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.tk .s .pnr{font-size:22px;font-weight:800;letter-spacing:1px}
+.tk.cx{opacity:.55}.tk.cx .s{background:var(--mut)}
+.cxb{background:#fff;color:#dc143c;border:0;border-radius:8px;min-height:44px;font-weight:600;padding:0 10px}
+@media(max-width:560px){.tk{grid-template-columns:minmax(0,1fr)}.tk .s{border-left:0;border-top:3px dashed #fff;flex-direction:row;align-items:center}}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:18px 0 28px}
+</style>
+<main class="wrap mine" id="mineView" hidden>
+ <h2 data-t="tabMine"></h2>
+ <div id="tickets"></div>
+</main>
+<footer><div class="wrap" data-t="foot"></div></footer>
+
+<script>
+{
+const T={
+en:{tabBook:'Book ticket',tabMine:'My tickets',lang:'नेपाली',hero:'Book your bus seat online, see the bus number and time',sub:'Kathmandu ⇄ Pokhara · Chitwan · Nuwakot · Dhading',from:'From',to:'To',date:'Travel date',search:'Search buses',
+sample:'Sample buses, plates, times and fares for this prototype — replace with real operator data before launch.',seatsLeft:'seats left',departed:'Departed',select:'Select seats',selected:'Selected',noType:'No buses of this type.',all:'All',
+same:'From and To must be different.',viaKtm:'Every route here runs to or from Kathmandu. Choose Kathmandu on one side.',chooseSeats:'Choose your seats',kFree:'Free',kYours:'Yours',kBooked:'Booked',kWomen:'Women',kPri:'Elderly / disabled',
+law:'Reserved seats follow Nepal’s rule for public vehicles: seats set apart for women, and for elderly people and people with disabilities (6 in a bus, 2 in a micro bus). Women seats can only be booked for a female passenger.',
+passenger:'Passenger details',name:'Full name',mobile:'Mobile number',gender:'Gender',boarding:'Boarding point',priCheck:'Passenger is a senior citizen or a person with a disability',payment:'Payment',esewa:'eSewa',khalti:'Khalti',counter:'At counter',confirm:'Confirm booking',noPay:'Prototype: no real payment is taken.',
+seats:'Seats',none:'none yet',fare:'Fare',total:'Total',door:'Door',driver:'Driver',ws:'W',ps:'P',
+eSeat:'Please choose at least one seat.',eName:'Please enter the passenger name.',ePhone:'Enter a 10-digit Nepali mobile number starting with 97 or 98.',eMax:'You can book up to 6 seats at once.',
+eWomen:'Women seats ({s}) are only for female passengers. Pick other seats or change gender.',ePri:'Seats {s} are for senior citizens or people with disabilities. Tick the box or pick other seats.',
+noTickets:'No tickets yet. Book a seat and it will show here.',tDate:'Date',tDep:'Departs',tBus:'Bus',tPlate:'Bus number',tPass:'Passenger',tBoard:'Boarding',tPaid:'Paid',cancel:'Cancel',sure:'Tap again to cancel',cancelled:'Cancelled',
+foot:'YatraBus prototype · Routes, bus numbers, times and fares are sample data.',g:['Male','Female','Other'],rs:'Rs',h:'h',m:'m',loc:'en-GB'},
+ne:{tabBook:'टिकट बुक',tabMine:'मेरा टिकट',lang:'English',hero:'बसको सिट अनलाइन बुक गर्नुहोस्, बस नम्बर र समय हेर्नुहोस्',sub:'काठमाडौं ⇄ पोखरा · चितवन · नुवाकोट · धादिङ',from:'कहाँबाट',to:'कहाँसम्म',date:'यात्रा मिति',search:'बस खोज्नुहोस्',
+sample:'यो नमूना हो — बस, नम्बर प्लेट, समय र भाडा उदाहरण मात्र हुन्। सुरु गर्नुअघि साँचो बस कम्पनीको विवरण राख्नुहोस्।',seatsLeft:'सिट बाँकी',departed:'छुटिसक्यो',select:'सिट छान्नुहोस्',selected:'छानियो',noType:'यो प्रकारको बस छैन।',all:'सबै',
+same:'कहाँबाट र कहाँसम्म फरक हुनुपर्छ।',viaKtm:'सबै रुट काठमाडौंबाट वा काठमाडौंसम्म छन्। एकातिर काठमाडौं छान्नुहोस्।',chooseSeats:'सिट छान्नुहोस्',kFree:'खाली',kYours:'तपाईंको',kBooked:'बुक भइसकेको',kWomen:'महिला',kPri:'जेष्ठ नागरिक / अपाङ्गता',
+law:'आरक्षित सिट नेपालको सार्वजनिक सवारी नियम अनुसार छन्: महिला, जेष्ठ नागरिक र अपाङ्गता भएका व्यक्तिका लागि छुट्याइएका सिट (बसमा ६, माइक्रोमा २)। महिला सिट महिला यात्रुका लागि मात्र बुक हुन्छ।',
+passenger:'यात्रुको विवरण',name:'पूरा नाम',mobile:'मोबाइल नम्बर',gender:'लिङ्ग',boarding:'चढ्ने ठाउँ',priCheck:'यात्रु जेष्ठ नागरिक वा अपाङ्गता भएको व्यक्ति हो',payment:'भुक्तानी',esewa:'इसेवा',khalti:'खल्ती',counter:'काउन्टरमा',confirm:'बुकिङ पक्का गर्नुहोस्',noPay:'नमूना: साँचो भुक्तानी लिइँदैन।',
+seats:'सिट',none:'छानिएको छैन',fare:'भाडा',total:'जम्मा',door:'ढोका',driver:'चालक',ws:'म',ps:'ज',
+eSeat:'कम्तीमा एउटा सिट छान्नुहोस्।',eName:'यात्रुको नाम लेख्नुहोस्।',ePhone:'९७ वा ९८ बाट सुरु हुने १० अंकको मोबाइल नम्बर लेख्नुहोस्।',eMax:'एकपटकमा बढीमा ६ सिट बुक गर्न सकिन्छ।',
+eWomen:'महिला सिट ({s}) महिला यात्रुका लागि मात्र हुन्। अर्को सिट छान्नुहोस् वा लिङ्ग बदल्नुहोस्।',ePri:'सिट {s} जेष्ठ नागरिक वा अपाङ्गता भएकाका लागि हुन्। बाकसमा टिक लगाउनुहोस् वा अर्को सिट छान्नुहोस्।',
+noTickets:'अहिलेसम्म टिकट छैन। सिट बुक गरेपछि यहाँ देखिन्छ।',tDate:'मिति',tDep:'छुट्ने समय',tBus:'बस',tPlate:'बस नम्बर',tPass:'यात्रु',tBoard:'चढ्ने ठाउँ',tPaid:'तिरेको',cancel:'रद्द गर्नुहोस्',sure:'रद्द गर्न फेरि थिच्नुहोस्',cancelled:'रद्द भयो',
+foot:'YatraBus नमूना · रुट, बस नम्बर, समय र भाडा उदाहरण मात्र हुन्।',g:['पुरुष','महिला','अन्य'],rs:'रु',h:'घण्टा',m:'मिनेट',loc:'ne-NP'}};
+const CITY={KTM:['Kathmandu','काठमाडौं'],PKR:['Pokhara','पोखरा'],CTW:['Chitwan','चितवन'],NWK:['Nuwakot','नुवाकोट'],DHD:['Dhading','धादिङ']};
+const STOPS={KTM:[['Gongabu New Bus Park','गोंगबु नयाँ बसपार्क'],['Sorhakhutte','सोह्रखुट्टे'],['Kalanki','कलंकी'],['Balaju','बालाजु']],PKR:[['Pokhara Tourist Bus Park','पोखरा टुरिस्ट बसपार्क'],['Prithvi Chowk','पृथ्वीचोक'],['Lakeside','लेकसाइड']],CTW:[['Sauraha','सौराहा'],['Bharatpur Bus Park','भरतपुर बसपार्क'],['Narayangadh','नारायणगढ']],NWK:[['Bidur Bus Park','बिदुर बसपार्क'],['Trishuli Bazar','त्रिशूली बजार']],DHD:[['Dhading Besi','धादिङबेसी'],['Malekhu','मलेखु']]};
+const ROUTE={PKR:[1100,7.5],CTW:[800,5.5],NWK:[450,3.5],DHD:[400,3]};
+const TYPES={td:['Tourist Deluxe','टुरिस्ट डिलक्स'],ac:['AC Sofa','एसी सोफा'],so:['2x2 Sofa','२x२ सोफा'],mi:['Micro Bus','माइक्रो बस'],lo:['Local Bus','लोकल बस']};
+const OPS=[[['Gandaki Yatra Sewa','गण्डकी यात्रा सेवा'],'td',1.4,['Ba','बा'],3],[['Narayani Deluxe','नारायणी डिलक्स'],'ac',2.2,['Ba','बा'],2],[['Trishuli Sofa Bus','त्रिशूली सोफा बस'],'so',1.6,['Ga','ग'],1],[['Kalinchowk Micro','कालिन्चोक माइक्रो'],'mi',1.15,['Ba','बा'],4],[['Sagarmatha Yatayat','सगरमाथा यातायात'],'lo',.85,['Ba','बा'],1],[['Himal Darshan Sewa','हिमाल दर्शन सेवा'],'td',1.35,['Na','ना'],2]];
+const TIMES=['06:00','06:30','07:00','07:30','09:00','11:30','13:00','19:30'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get('yatra.lang','en'),tickets=store.get('yatra.tickets',[]),buses=[],bus=null,seats=[],filter='all';
+const li=()=>lang==='ne'?1:0;
+const t=k=>T[lang][k];
+const N=s=>lang==='ne'?String(s).replace(/\d/g,d=>'०१२३४५६७८९'[d]):String(s);
+const L=x=>Array.isArray(x)?x[li()]:(x&&typeof x==='object'?(x[lang]??x.en):x);
+const money=n=>`${t('rs')} ${N(Number(n).toLocaleString('en-IN'))}`;
+const addT=(s,h)=>{const[a,b]=s.split(':').map(Number),m=(a*60+b+Math.round(h*60))%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const fmtH=h=>N(`${Math.floor(h)} ${t('h')}${h%1?' '+Math.round(h%1*60)+' '+t('m'):''}`);
+
+function layout(b){ // returns rows of seats; '' = aisle
+  if(b.type==='mi'){const r=[];for(let i=1;i<=5;i++)r.push(['A'+(2*i-1),'A'+2*i,'','B'+i]);return r}
+  const r=[];for(let i=1;i<=9;i++)r.push(['A'+(2*i-1),'A'+2*i,'','B'+(2*i-1),'B'+2*i]);return r}
+const women=b=>b.type==='mi'?['A1','A2']:['A1','A2','B1','B2'];
+const prio=b=>b.type==='mi'?[]:['A3','A4'];
+
+function makeBuses(f,to,date){
+  const far=f==='KTM'?to:f;const[base,hrs]=ROUTE[far];const list=[];
+  OPS.forEach((o,i)=>{
+    const n=(hash(o[0][0]+f+to)%3)+1;
+    for(let j=0;j<n;j++){
+      const dep=TIMES[(hash(o[0][0]+f+to+j)+i*2+j*3)%TIMES.length];
+      const id=`${o[0][0]}|${f}|${to}|${dep}`;
+      if(list.some(b=>b.id===id))continue;
+      const h=o[1]==='mi'?hrs-.5:o[1]==='lo'?hrs+1:hrs;
+      const num=1000+hash(id)%9000;
+      list.push({id,op:o[0],type:o[1],plate:[`${o[3][0]} ${o[4]} Kha ${num}`,`${o[3][1]} ${N2(o[4])} ख ${N2(num)}`],dep,arr:addT(dep,h),hrs:h,fare:Math.round(base*o[2]/10)*10,date,from:f,to});
+    }});
+  return list.sort((a,b)=>a.dep.localeCompare(b.dep));
+}
+function N2(s){return String(s).replace(/\d/g,d=>'०१२३४५६७८९'[d])}
+const special=(b,s)=>women(b).includes(s)||prio(b).includes(s);
+const taken=(b,s)=>hash(b.id+b.date+s)%100<(special(b,s)?15:30)||tickets.some(x=>x.status==='ok'&&x.busId===b.id&&x.date===b.date&&x.seats.includes(s));
+const freeCount=b=>layout(b).flat().filter(s=>s&&!taken(b,s)).length;
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('lang').textContent=t('lang');
+  const f=$('from').value||'KTM',to=$('to').value||'PKR';
+  const opts=Object.entries(CITY).map(([k,v])=>`<option value="${k}">${esc(v[li()])}</option>`).join('');
+  $('from').innerHTML=opts;$('to').innerHTML=opts;$('from').value=f;$('to').value=to;
+  const g=$('pg').value||'0';$('pg').innerHTML=t('g').map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');$('pg').value=g;
+  if(bus){const v=$('bp').selectedIndex;fillStops();$('bp').selectedIndex=Math.max(0,v)}
+}
+function fillStops(){$('bp').innerHTML=STOPS[bus.from].map((s,i)=>`<option value="${i}">${esc(s[li()])}</option>`).join('')}
+
+function search(keep){
+  const f=$('from').value,to=$('to').value;
+  if(f===to||(f!=='KTM'&&to!=='KTM')){
+    $('resTitle').textContent='';$('filters').innerHTML='';$('book').hidden=true;bus=null;
+    $('list').innerHTML=`<div class="empty">${esc(t(f===to?'same':'viaKtm'))}</div>`;return}
+  const keepId=keep&&bus?bus.id:null;
+  buses=makeBuses(f,to,$('date').value);
+  if(keepId){bus=buses.find(b=>b.id===keepId)||null}else{bus=null;$('book').hidden=true}
+  const d=new Date($('date').value+'T00:00');
+  $('resTitle').textContent=`${CITY[f][li()]} → ${CITY[to][li()]} · ${N(d.toLocaleDateString(t('loc'),{weekday:'short',day:'numeric',month:'short'}))}`;
+  const types=['all',...new Set(buses.map(b=>b.type))];if(!types.includes(filter))filter='all';
+  $('filters').innerHTML=types.map(x=>`<button class="chip${x===filter?' on':''}" data-f="${x}">${esc(x==='all'?t('all'):TYPES[x][li()])}</button>`).join('');
+  renderList();if(bus)renderSeats();
+}
+function renderList(){
+  const list=buses.filter(b=>filter==='all'||b.type===filter);
+  const isToday=$('date').value===today();const now=new Date();const nm=now.getHours()*60+now.getMinutes();
+  $('list').innerHTML=list.map(b=>{const[h,m]=b.dep.split(':').map(Number);const gone=isToday&&h*60+m<nm;const fr=freeCount(b);const on=bus&&bus.id===b.id;
+   return `<article class="bus${on?' sel':''}">
+    <div><div class="op">${esc(b.op[li()])}<span class="tag">${esc(TYPES[b.type][li()])}</span></div><span class="plate">${esc(b.plate[li()])}</span></div>
+    <div class="legs"><div><span class="time">${N(b.dep)}</span><small>${esc(STOPS[b.from][0][li()])}</small></div><div class="dur">${fmtH(b.hrs)}</div><div style="text-align:right"><span class="time">${N(b.arr)}</span><small>${esc(STOPS[b.to][0][li()])}</small></div></div>
+    <div class="buy"><div><span class="price">${money(b.fare)}</span><small>${gone?esc(t('departed')):N(fr)+' '+esc(t('seatsLeft'))}</small></div>
+     <button class="pick" data-i="${buses.indexOf(b)}" ${gone||!fr?'disabled':''}>${esc(t(on?'selected':'select'))}</button></div></article>`}).join('')||`<div class="empty">${esc(t('noType'))}</div>`;
+}
+function openBus(b){
+  bus=b;seats=[];$('book').hidden=false;$('err').textContent='';fillStops();
+  renderList();renderSeats();$('book').scrollIntoView({behavior:'smooth'});
+}
+function renderSeats(){
+  const W=women(bus),P=prio(bus),cols=layout(bus)[0].length;
+  $('coach').innerHTML=`<div class="drv"><span>${esc(t('door'))}</span><span>${esc(bus.plate[li()])}</span><span>${esc(t('driver'))} ⎈</span></div>`+
+   layout(bus).map(r=>`<div class="row" style="grid-template-columns:${r.map(s=>s?'1fr':'22px').join(' ')}">${r.map(s=>{if(!s)return'<span></span>';
+     const x=taken(bus,s),w=W.includes(s),p=P.includes(s);
+     return `<button type="button" class="st${w?' w':''}${p?' p':''}${x?' x':''}${seats.includes(s)?' on':''}" data-s="${s}" ${x?'disabled':''} aria-label="${s}${w?' '+t('kWomen'):''}${p?' '+t('kPri'):''}">${s}${w?`<small>${t('kWomen')}</small>`:p?`<small>${t('ps')}</small>`:''}</button>`}).join('')}</div>`).join('');
+  $('priBox').hidden=!seats.some(s=>P.includes(s));
+  const tot=bus.fare*seats.length;
+  $('sum').innerHTML=`<div><span>${esc(bus.op[li()])} · ${N(bus.dep)}</span><span>${esc(bus.plate[li()])}</span></div>
+   <div><span>${esc(t('seats'))}</span><span>${seats.join(', ')||esc(t('none'))}</span></div>
+   <div><span>${esc(t('fare'))} × ${N(seats.length)}</span><span class="price">${money(bus.fare)}</span></div>
+   <div class="tot"><span>${esc(t('total'))}</span><span class="price">${money(tot)}</span></div>`;
+}
+function renderTickets(){
+  $('tickets').innerHTML=tickets.length?tickets.slice().reverse().map(x=>`<article class="tk${x.status==='cx'?' cx':''}">
+   <div class="m"><div class="r">${esc(CITY[x.from]?.[li()]??x.from)} → ${esc(CITY[x.to]?.[li()]??x.to)}</div>
+    <div class="g"><div><b>${esc(t('tDate'))}</b>${esc(N(x.date))}</div><div><b>${esc(t('tDep'))}</b><span class="time">${esc(N(x.dep))}</span></div><div><b>${esc(t('tBus'))}</b>${esc(L(x.op))}</div><div><b>${esc(t('tPlate'))}</b>${esc(L(x.plate))}</div>
+    <div><b>${esc(t('seats'))}</b>${esc((x.seats||[]).join(', '))}</div><div><b>${esc(t('tPass'))}</b>${esc(x.name)}</div><div><b>${esc(t('tBoard'))}</b>${esc(L(x.bp))}</div><div><b>${esc(t('tPaid'))}</b><span class="price">${money(x.total)}</span> · ${esc(T[lang][x.pm]||x.pm)}</div></div></div>
+   <div class="s"><div><small>PNR</small><div class="pnr">${esc(x.pnr)}</div></div>${x.status==='cx'?`<b>${esc(t('cancelled'))}</b>`:`<button class="cxb" data-c="${esc(x.pnr)}">${esc(t('cancel'))}</button>`}</div></article>`).join('')
+   :`<div class="empty">${esc(t('noTickets'))}</div>`;
+}
+function view(m){$('bookView').hidden=m!=='book';$('mineView').hidden=m!=='mine';$('tabBook').classList.toggle('on',m==='book');$('tabMine').classList.toggle('on',m==='mine');if(m==='mine')renderTickets()}
+
+$('date').value=today();$('date').min=today();
+applyLang();$('from').value='KTM';$('to').value='PKR';
+
+$('lang').addEventListener('click',()=>{lang=lang==='en'?'ne':'en';store.set('yatra.lang',lang);applyLang();search(true);if(!$('mineView').hidden)renderTickets();if($('err').textContent)$('err').textContent=''});
+$('sf').addEventListener('submit',e=>{e.preventDefault();search()});
+$('swap').addEventListener('click',()=>{const a=$('from').value;$('from').value=$('to').value;$('to').value=a;search()});
+['from','to','date'].forEach(id=>$(id).addEventListener('change',()=>search()));
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;search(true)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled)openBus(buses[+b.dataset.i])});
+$('coach').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const s=b.dataset.s;
+  if(seats.includes(s))seats=seats.filter(x=>x!==s);else if(seats.length<6)seats.push(s);else{$('err').textContent=t('eMax');return}
+  $('err').textContent='';renderSeats()});
+$('pf').addEventListener('submit',e=>{e.preventDefault();
+  const name=$('pn').value.trim(),ph=$('pp').value.replace(/\D/g,'').replace(/^977/,''),g=+$('pg').value;
+  const err=m=>{$('err').textContent=m};
+  if(!seats.length)return err(t('eSeat'));
+  if(!name)return err(t('eName'));
+  if(!/^9[78]\d{8}$/.test(ph))return err(t('ePhone'));
+  const ws=seats.filter(s=>women(bus).includes(s));if(ws.length&&g!==1)return err(t('eWomen').replace('{s}',ws.join(', ')));
+  const ps=seats.filter(s=>prio(bus).includes(s));if(ps.length&&!$('pri').checked)return err(t('ePri').replace('{s}',ps.join(', ')));
+  const bi=+$('bp').value||0,stop=STOPS[bus.from][bi];
+  const pnr='YB'+(hash(bus.id+seats.join()+Date.now())%900000+100000);
+  tickets.push({pnr,busId:bus.id,from:bus.from,to:bus.to,date:bus.date,dep:bus.dep,op:{en:bus.op[0],ne:bus.op[1]},plate:{en:bus.plate[0],ne:bus.plate[1]},seats:[...seats],name,phone:ph,gender:g,bp:{en:stop[0],ne:stop[1]},pm:document.querySelector('[name=pm]:checked').value,total:bus.fare*seats.length,status:'ok',at:new Date().toISOString()});
+  store.set('yatra.tickets',tickets);$('pf').reset();$('pg').value='0';$('book').hidden=true;bus=null;view('mine');scrollTo({top:0,behavior:'smooth'})});
+$('tickets').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;
+  if(b.dataset.sure){const x=tickets.find(y=>y.pnr===b.dataset.c);if(x)x.status='cx';store.set('yatra.tickets',tickets);renderTickets()}else{b.dataset.sure='1';b.textContent=t('sure')}});
+$('tabBook').addEventListener('click',()=>{view('book');search()});
+$('tabMine').addEventListener('click',()=>view('mine'));
+search();
+}
+</script>
+</body>
+</html>

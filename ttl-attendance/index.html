@@ -121,6 +121,11 @@ body.fit .pad button,body.fit .acts button{min-height:0;height:100%;padding:0}
 body.fit .pad button{font-size:clamp(16px,5vmin,24px)}
 body.fit .acts span:first-child{font-size:clamp(13px,4vmin,18px)}
 body.fit .hint{display:none}
+body.dev .mlink{display:none!important}
+body.disp .ctl{display:none}body.disp .dev{grid-template-rows:auto minmax(0,1fr)}
+body.disp .lcd{padding:clamp(16px,4vmin,40px)}body.disp .clock{font-size:clamp(48px,20vmin,200px)}
+body.disp .lcd .row,body.disp .biz{font-size:clamp(14px,3.4vmin,28px)}body.disp .code{font-size:clamp(18px,4.5vmin,36px)}body.disp .code b{font-size:clamp(22px,6vmin,48px)}
+body.disp .msg .big{font-size:clamp(28px,9vmin,80px)}body.disp .msg .nm{font-size:clamp(20px,5vmin,44px)}body.disp .msg .sm{font-size:clamp(15px,3.5vmin,28px)}body.disp .av{width:clamp(48px,12vmin,110px);height:clamp(48px,12vmin,110px);font-size:clamp(18px,5vmin,40px)}
 body.fit .mlink{display:inline;color:#93b4ff;margin-left:14px;text-decoration:none}
 </style>
 <main id="vKiosk" class="kv">
@@ -449,7 +454,8 @@ const view=()=>location.hash==="#manager"?"manager":"kiosk";
 function route(){const m=view()==="manager";$("vKiosk").hidden=m;$("vLock").hidden=!m||unlocked;$("vMgr").hidden=!m||!unlocked;
   $("tK").removeAttribute("aria-current");$("tM").removeAttribute("aria-current");$(m?"tM":"tK").setAttribute("aria-current","page");render()}
 window.addEventListener("hashchange",route);
-function fit(){const sm=Math.min(innerWidth,innerHeight)<=540,k=view()==="kiosk";document.body.classList.toggle("fit",sm&&k);document.body.classList.toggle("rot",sm&&k&&innerHeight>innerWidth);document.body.classList.toggle("rotm",sm&&!k&&innerHeight>innerWidth)}
+const isDev=()=>location.hash==="#device"||location.hash==="#display";
+function fit(){const sm=Math.min(innerWidth,innerHeight)<=540||isDev(),k=view()==="kiosk";document.body.classList.toggle("dev",isDev());document.body.classList.toggle("disp",location.hash==="#display");document.body.classList.toggle("fit",sm&&k);document.body.classList.toggle("rot",sm&&k&&innerHeight>innerWidth);document.body.classList.toggle("rotm",sm&&!k&&innerHeight>innerWidth)}
 window.addEventListener("resize",fit);window.addEventListener("orientationchange",fit);window.addEventListener("hashchange",fit);
 function render(){
   document.documentElement.lang=S.lang;

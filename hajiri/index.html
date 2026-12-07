@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hajiri Attendance Kiosk</title>
+<meta name="claude:search" content="A working prototype of a staff attendance time clock kiosk with a separate manager screen. A worker types a personal code on a number keypad, then presses green to start work, yellow to go on break and yellow again to come back, or red to end the shift. The PIN-protected manager screen shows live who is working, who is on break with a break timer, hours worked today and the full punch log. Looks like a wall-mounted punch clock with an LCD screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, friendly, shop-floor tool.
+   IDEA: a wall-mounted punch clock in a staff room, plus the manager's live board in the office.
+   PICTURE: the device itself — LCD, keypad, three big buttons; manager: a board of staff cards with timers.
+   COLOUR and TYPE: graphite body, green LCD, green/yellow/red; Space Grotesk + Inter, mono on the screen.
+   LAYOUT: kiosk view and manager view switch by #manager; cards and tables stack on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ee,#121413);--ink:light-dark(#16181a,#e9ece9);--mut:light-dark(#5d6460,#9aa39e);--card:light-dark(#fff,#1b1e1c);--line:light-dark(#d9ddda,#2c312e);--go:#1fa84f;--br:#f2b705;--end:#d93a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.top h1{font-size:clamp(30px,4.5vw,46px)}
+.top p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--ink);padding:10px 16px;min-height:44px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#999}.sync.live i{background:var(--go)}
+.nav{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px}
+</style>
+<header class="band" style="padding-bottom:0">
+  <div class="top">
+    <div>
+      <h1 id="hTitle"></h1>
+      <p id="hIntro"></p>
+    </div>
+    <div class="tools">
+      <span class="sync" id="sync"><i></i><span id="syncT"></span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button id="lEn" aria-pressed="true">English</button>
+        <button id="lNe" aria-pressed="false">नेपाली</button>
+      </div>
+      <a class="nav" id="navLink" href="#manager"></a>
+    </div>
+  </div>
+</header>
+
+<style>
+.dev{background:linear-gradient(160deg,#3a3f3c,#1d201e 60%);border-radius:28px;padding:clamp(16px,3vw,30px);box-shadow:0 30px 60px -25px #000a,inset 0 1px 0 #fff2;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);color:#e9ece9}
+.brand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:700 14px "Space Grotesk";color:#c9cfcb}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--go);box-shadow:0 0 10px var(--go);display:inline-block;margin-right:8px}
+.lcd{background:#0c1a10;border-radius:16px;border:6px solid #0a0c0b;box-shadow:inset 0 0 40px #000c;padding:20px;font-family:"Share Tech Mono",monospace;color:#9ef0b0;display:flex;flex-direction:column;min-height:330px;position:relative;overflow:hidden}
+.lcd .row{display:flex;justify-content:space-between;color:#6fbf83;font-size:15px}
+.clock{font-size:clamp(46px,7vw,78px);line-height:1;color:#c8ffd5;text-shadow:0 0 14px #5fe08a66;margin:14px 0 4px}
+.code{margin-top:auto;font-size:22px}
+.code b{display:inline-block;min-width:4ch;border-bottom:2px solid #6fbf83;color:#fff;letter-spacing:.2em}
+.msg{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;color:#fff}
+.msg.on{display:flex;animation:pop .25s ease-out}
+.msg .big{font:700 clamp(28px,4vw,40px)/1.1 "Space Grotesk"}
+.msg .nm{font-size:22px;margin-top:10px}.msg .sm{font-size:15px;opacity:.85;margin-top:8px}
+.msg.g{background:#137a37}.msg.y{background:#b58700}.msg.r{background:#a52416}.msg.e{background:#3b3f3d}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.ctl{display:flex;flex-direction:column;gap:14px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad button{min-height:60px;border-radius:12px;border:0;background:linear-gradient(#f4f5f4,#cfd3d0);color:#1b1e1c;font:700 24px "Space Grotesk";box-shadow:0 4px 0 #8e9490}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #8e9490}
+.pad .fn{font-size:16px;background:linear-gradient(#5b615d,#434845);color:#fff;box-shadow:0 4px 0 #222}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.acts button{border:0;border-radius:14px;min-height:78px;color:#fff;font:700 15px/1.2 "Space Grotesk";padding:8px;box-shadow:0 5px 0 #0007}
+.acts button:active{transform:translateY(3px);box-shadow:0 2px 0 #0007}
+.acts .g{background:var(--go)}.acts .y{background:var(--br);color:#1b1e1c}.acts .r{background:var(--end)}
+.acts span{display:block;font:400 12px Inter;opacity:.9;margin-top:4px}
+.hint{font-size:13px;color:#a8b0ab;margin:0}
+@media(max-width:760px){.dev{grid-template-columns:minmax(0,1fr)}.lcd{min-height:260px}}
+</style>
+<section class="band" id="vKiosk">
+  <div class="dev">
+    <div class="brand"><span><i></i>HAJIRI · K-01</span><span id="date"></span></div>
+    <div class="lcd" aria-live="polite">
+      <div class="row"><span data-t="ready"></span><span id="inCount"></span></div>
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="row"><span data-t="enter"></span></div>
+      <div class="code"><span data-t="codeL"></span>: <b id="codeShow">&nbsp;</b></div>
+      <div class="msg" id="msg"><div class="big" id="mBig"></div><div class="nm" id="mName"></div><div class="sm" id="mSm"></div></div>
+    </div>
+    <div class="ctl">
+      <div class="pad" id="pad"></div>
+      <div class="acts">
+        <button class="g" id="bG"><span data-t="gT"></span><span data-t="gS"></span></button>
+        <button class="y" id="bY"><span data-t="yT"></span><span data-t="yS"></span></button>
+        <button class="r" id="bR"><span data-t="rT"></span><span data-t="rS"></span></button>
+      </div>
+      <p class="hint" data-t="hint"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.lock{max-width:380px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;text-align:center}
+.lock h2{font-size:26px;margin-bottom:6px}.lock p{color:var(--mut);margin:0 0 16px;font-size:15px}
+.dots{display:flex;justify-content:center;gap:12px;margin:8px 0 16px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.mpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mpad button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px "Space Grotesk"}
+.lerr{color:var(--end);min-height:22px;font-size:14px;margin-top:10px}
+.sample{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+<section class="band" id="vLock" hidden>
+  <div class="lock">
+    <h2 data-t="mLogin"></h2>
+    <p data-t="mPinAsk"></p>
+    <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="mpad" id="mpad"></div>
+    <div class="lerr" id="lerr" aria-live="polite"></div>
+    <div class="sample" data-t="pinDemo"></div>
+  </div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.tile{border-radius:18px;padding:18px 20px;color:#fff}
+.tile b{display:block;font:700 clamp(40px,6vw,60px)/1 "Space Grotesk"}
+.tile span{font-size:15px;opacity:.95}
+.t-g{background:#168a40}.t-y{background:#c99600;color:#1b1e1c}.t-r{background:#3d4240}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.sc{background:var(--card);border:1px solid var(--line);border-left:8px solid #8a918d;border-radius:16px;padding:16px 18px}
+.sc.working{border-left-color:var(--go)}.sc.break{border-left-color:var(--br)}.sc.over{border-left-color:var(--end);background:light-dark(#fff3f1,#2a1714)}
+.sc .nm{font:700 20px "Space Grotesk"}.sc .cd{color:var(--mut);font-size:13px}
+.sc .st{margin-top:10px;font-weight:600}
+.sc .tmr{font:700 30px/1.1 "Share Tech Mono",monospace;margin-top:4px;font-variant-numeric:tabular-nums}
+.sc .ex{font-size:13px;color:var(--mut);margin-top:6px}
+.sc.over .tmr,.sc.over .warn{color:var(--end)}.warn{font-size:14px;font-weight:600;margin-top:4px}
+.mrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.mrow h2{font-size:26px}
+.mrow label{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.mrow input{width:5em}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+</style>
+<section class="band" id="vMgr" hidden>
+  <div class="tiles" id="tiles"></div>
+  <div class="mrow">
+    <h2 data-t="liveH"></h2>
+    <label><span data-t="limitL"></span><input id="limit" type="number" min="5" max="120" step="5" inputmode="numeric"></label>
+  </div>
+  <div class="board" id="board"></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:24px;margin-bottom:4px}.card .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding:8px 6px}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-working,.p-start,.p-back{background:#1fa84f22;color:#13893e}.p-break{background:#f2b70533;color:#8a6800}.p-off,.p-end{background:#d93a2b1f;color:#b02d1f}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+#fCode{width:6em}#fName{flex:1 1 10em}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.del{border:0;background:none;color:var(--mut);min-width:44px;min-height:36px}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0}
+.logbox{max-height:520px;overflow:auto}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.tiles{gap:8px}.tile{padding:14px}}
+</style>
+<section class="band two" id="vMgr2" hidden>
+  <div class="card">
+    <h2 data-t="hoursH"></h2>
+    <p class="sub" data-t="hoursS"></p>
+    <div class="scroll"><table class="stack"><thead><tr><th data-t="cCode"></th><th data-t="cName"></th><th data-t="cStat"></th><th class="n" data-t="cIn"></th><th class="n" data-t="cWork"></th><th class="n" data-t="cBrk"></th><th></th></tr></thead><tbody id="staff"></tbody></table></div>
+    <form id="addF">
+      <input id="fCode" inputmode="numeric" maxlength="4" aria-label="Code" required>
+      <input id="fName" aria-label="Name" required>
+      <button class="btn" data-t="add"></button>
+    </form>
+    <p class="note" data-t="sample"></p>
+  </div>
+  <div class="card">
+    <h2 data-t="logH"></h2>
+    <p class="sub" data-t="logS"></p>
+    <div class="logbox"><table><thead><tr><th data-t="cTime"></th><th data-t="cName"></th><th data-t="cAct"></th></tr></thead><tbody id="log"></tbody></table></div>
+    <form onsubmit="return false">
+      <button type="button" class="btn ghost" id="copyCsv" data-t="copy"></button>
+      <button type="button" class="btn ghost" id="clearLog" data-t="clear"></button>
+      <button type="button" class="btn ghost" id="logout" data-t="logout"></button>
+    </form>
+    <p class="note" id="copyMsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const T={
+ en:{kTitle:"Hajiri — staff time clock",kIntro:"Type your code, then press green to start, yellow for break (and yellow again when you are back), red to go home.",mTitle:"Manager — live staff board",mIntro:"See who is working, who is on break and for how long. Updates live from the kiosk.",toMgr:"Manager view",toKiosk:"Open kiosk",
+  live:"Live · shared",local:"This device only",offline:"Can't reach shared data yet",
+  ready:"READY",enter:"Enter your code",codeL:"CODE",gT:"START",gS:"start work",yT:"BREAK",yS:"break / back",rT:"END",rS:"finish shift",hint:"Your computer keyboard works too: numbers, Backspace, and G / Y / R.",
+  start:"Welcome! Have a good shift",back:"Welcome back!",brk:"Have a nice break!",end:"Goodbye, see you again!",
+  noCode:"Enter your code first",bad:"Code not found",alreadyIn:"You are already working",notIn:"You have not started yet",notWork:"Start work first",useYellow:"Press yellow to end your break",
+  mLogin:"Manager login",mPinAsk:"Enter the 4-digit manager PIN.",pinDemo:"Demo PIN: 1234",wrongPin:"Wrong PIN, try again",
+  nWork:"Working",nBrk:"On break",nOff:"Not in / gone home",liveH:"Live board",limitL:"Break limit (min)",
+  since:"since",onBreak:"On break",over:"Over the limit by",min:"min",lastOut:"Went home at",notYet:"Not clocked in today",worked:"Worked",
+  hoursH:"Today's hours",hoursS:"Hours for salary. Break time is not counted as work.",logH:"Punch log",logS:"Every button press, newest first.",
+  cCode:"Code",cName:"Name",cStat:"Status",cIn:"First in",cWork:"Worked",cBrk:"Break",cTime:"Time",cAct:"Action",add:"Add staff",sample:"Sample staff for the demo — try code 11 on the kiosk.",
+  copy:"Copy as CSV",copied:"Copied — paste into Excel or Google Sheets.",copyFail:"Copy didn't work in this browser.",clear:"Clear today's log",logout:"Lock",
+  working:"Working",break:"On break",off:"Off",a_start:"Start",a_back:"Back",a_break:"Break",a_end:"End",at:"at",empty:"No punches yet today.",noStaff:"No staff yet — add someone below.",inside:"in",phCode:"Code",phName:"Name"},
+ ne:{kTitle:"हाजिरी — कर्मचारी समय घडी",kIntro:"आफ्नो कोड थिच्नुहोस्, अनि हरियो = काम सुरु, पहेँलो = ब्रेक (फर्किँदा फेरि पहेँलो), रातो = घर जाने।",mTitle:"म्यानेजर — लाइभ कर्मचारी बोर्ड",mIntro:"को काममा छ, को ब्रेकमा छ र कति समयदेखि — किओस्कबाट लाइभ अपडेट हुन्छ।",toMgr:"म्यानेजर",toKiosk:"किओस्क खोल्नुहोस्",
+  live:"लाइभ · साझा",local:"यो डिभाइसमा मात्र",offline:"साझा डाटा अझै जोडिएन",
+  ready:"तयार",enter:"आफ्नो कोड हाल्नुहोस्",codeL:"कोड",gT:"सुरु",gS:"काम सुरु",yT:"ब्रेक",yS:"ब्रेक / फर्किने",rT:"अन्त्य",rS:"काम सकियो",hint:"कम्प्युटरको किबोर्ड पनि चल्छ: अंक, Backspace, र G / Y / R।",
+  start:"स्वागत छ! राम्रो काम होस्",back:"फेरि स्वागत छ!",brk:"राम्रो ब्रेक होस्!",end:"धन्यवाद, फेरि भेटौँला!",
+  noCode:"पहिले कोड हाल्नुहोस्",bad:"कोड भेटिएन",alreadyIn:"तपाईं पहिले नै काममा हुनुहुन्छ",notIn:"तपाईंले काम सुरु गर्नुभएको छैन",notWork:"पहिले काम सुरु गर्नुहोस्",useYellow:"ब्रेक सक्न पहेँलो थिच्नुहोस्",
+  mLogin:"म्यानेजर लगइन",mPinAsk:"४ अंकको म्यानेजर PIN हाल्नुहोस्।",pinDemo:"डेमो PIN: 1234",wrongPin:"PIN मिलेन, फेरि प्रयास गर्नुहोस्",
+  nWork:"काममा",nBrk:"ब्रेकमा",nOff:"आएका छैनन् / घर गए",liveH:"लाइभ बोर्ड",limitL:"ब्रेक सीमा (मिनेट)",
+  since:"देखि",onBreak:"ब्रेकमा",over:"सीमा नाघ्यो",min:"मिनेट",lastOut:"घर गएको समय",notYet:"आज हाजिर गरेका छैनन्",worked:"काम",
+  hoursH:"आजको घण्टा",hoursS:"तलबका लागि घण्टा। ब्रेक समय कामभित्र गनिँदैन।",logH:"हाजिरी रेकर्ड",logS:"हरेक थिचाइ, नयाँ माथि।",
+  cCode:"कोड",cName:"नाम",cStat:"अवस्था",cIn:"पहिलो पटक",cWork:"काम",cBrk:"ब्रेक",cTime:"समय",cAct:"काम",add:"कर्मचारी थप्नुहोस्",sample:"डेमोका लागि नमुना कर्मचारी — किओस्कमा कोड ११ चलाउनुहोस्।",
+  copy:"CSV कपी गर्नुहोस्",copied:"कपी भयो — Excel वा Google Sheets मा पेस्ट गर्नुहोस्।",copyFail:"यो ब्राउजरमा कपी भएन।",clear:"आजको रेकर्ड मेटाउनुहोस्",logout:"लक गर्नुहोस्",
+  working:"काममा",break:"ब्रेकमा",off:"बाहिर",a_start:"सुरु",a_back:"फर्कियो",a_break:"ब्रेक",a_end:"अन्त्य",at:"",empty:"आज अहिलेसम्म कुनै रेकर्ड छैन।",noStaff:"अहिलेसम्म कर्मचारी छैन — तल थप्नुहोस्।",inside:"भित्र",phCode:"कोड",phName:"नाम"}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const KEY="hajiri-v1",PIN="1234";
+const DEF=[{code:"01",name:"Ram Shrestha"},{code:"11",name:"Avinash"},{code:"22",name:"Sita Maharjan"},{code:"35",name:"Bikash Tamang"}];
+let S={lang:"en",limit:30,staff:DEF.slice(),day:today(),log:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.staff)S=Object.assign(S,s)}catch(e){}
+if(S.day!==today()){S.day=today();S.log=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,limit:S.limit,staff:db?[]:S.staff,day:S.day,log:db?[]:S.log}))}catch(e){}};
+const t=k=>T[S.lang][k]??k;
+let code="",timer=null,db=null,sync="local",unPunch=null,unlocked=false;
+try{unlocked=sessionStorage.getItem("hajiri-mgr")==="1"}catch(e){}
+
+const logOf=c=>S.log.filter(x=>x.code===c);
+const status=c=>{const l=logOf(c);if(!l.length)return"off";const a=l[l.length-1].act;return a==="break"?"break":a==="end"?"off":"working"};
+const totals=c=>{let w=0,b=0,st=null,since=0;for(const x of logOf(c)){if(st==="working")w+=x.ts-since;if(st==="break")b+=x.ts-since;st=x.act==="break"?"break":x.act==="end"?null:"working";since=x.ts}
+  const now=Date.now();if(st==="working")w+=now-since;if(st==="break")b+=now-since;return[w,b]};
+const hm=ms=>{const m=Math.floor(ms/60000);return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"};
+const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const tm=ts=>new Date(ts).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:false});
+const tms=ts=>new Date(ts).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+
+let ac=null;
+const beep=(f,d=.12)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+
+/* ---------- kiosk ---------- */
+const showCode=()=>{$("codeShow").innerHTML=code?esc(code):"&nbsp;"};
+const flash=(cls,big,name,sm)=>{const m=$("msg");m.className="msg on "+cls;$("mBig").textContent=big;$("mName").textContent=name||"";$("mSm").textContent=sm||"";clearTimeout(timer);timer=setTimeout(()=>{m.className="msg"},3500)};
+const err=(k,n)=>{beep(220,.25);flash("e",t(k),n)};
+async function press(btn){
+  if(!code)return err("noCode");
+  const p=S.staff.find(s=>s.code===code);code="";showCode();
+  if(!p)return err("bad");
+  const st=status(p.code),now=Date.now();let act,cls,msg;
+  if(btn==="g"){if(st==="working")return err("alreadyIn",p.name);if(st==="break")return err("useYellow",p.name);act="start";cls="g";msg=t("start")}
+  if(btn==="y"){if(st==="off")return err("notWork",p.name);if(st==="break"){act="back";cls="g";msg=t("back")}else{act="break";cls="y";msg=t("brk")}}
+  if(btn==="r"){if(st==="off")return err("notIn",p.name);act="end";cls="r";msg=t("end")}
+  const rec={ts:now,day:S.day,code:p.code,name:p.name,act};
+  S.log.push(rec);S.log.sort((a,b)=>a.ts-b.ts);
+  beep(act==="end"?520:880);setTimeout(()=>beep(act==="end"?390:1175),130);
+  let sm=(t("at")?t("at")+" ":"")+tms(now);if(act==="end")sm+=" · "+t("worked")+": "+hm(totals(p.code)[0]);
+  flash(cls,msg,p.name,sm);render();
+  if(db){try{await db.collection("punches").add(rec)}catch(e){}}else save();
+}
+function key(k){beep(660,.05);if(k==="C")code="";else if(k==="⌫")code=code.slice(0,-1);else if(code.length<4)code+=k;showCode()}
+$("pad").innerHTML=["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k=>`<button data-k="${k}" class="${/\d/.test(k)?"":"fn"}" aria-label="${k==="⌫"?"Backspace":k==="C"?"Clear":k}">${k}</button>`).join("");
+$("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)key(b.dataset.k)});
+$("bG").onclick=()=>press("g");$("bY").onclick=()=>press("y");$("bR").onclick=()=>press("r");
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||view()!=="kiosk")return;
+  if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("⌫");else if(e.key==="Escape")key("C");
+  else if("gG".includes(e.key))press("g");else if("yY".includes(e.key))press("y");else if("rR".includes(e.key))press("r")});
+
+/* ---------- manager lock ---------- */
+let pin="";
+$("mpad").innerHTML=["1","2","3","4","5","6","7","8","9","C","0","⌫"].map(k=>`<button data-k="${k}">${k}</button>`).join("");
+const dots=()=>{[...$("pinDots").children].forEach((d,i)=>d.classList.toggle("f",i<pin.length))};
+$("mpad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;$("lerr").textContent="";
+  if(k==="C")pin="";else if(k==="⌫")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;dots();
+  if(pin.length===4){if(pin===PIN){unlocked=true;try{sessionStorage.setItem("hajiri-mgr","1")}catch(e){}pin="";dots();route()}else{pin="";dots();$("lerr").textContent=t("wrongPin")}}});
+$("logout").onclick=()=>{unlocked=false;try{sessionStorage.removeItem("hajiri-mgr")}catch(e){}route()};
+
+/* ---------- manager ---------- */
+function renderMgr(){
+  const now=Date.now(),lim=S.limit*60000;
+  const st=S.staff.map(p=>({p,s:status(p.code),l:logOf(p.code)}));
+  const n=k=>st.filter(x=>x.s===k).length;
+  $("tiles").innerHTML=`<div class="tile t-g"><b>${n("working")}</b><span>${esc(t("nWork"))}</span></div><div class="tile t-y"><b>${n("break")}</b><span>${esc(t("nBrk"))}</span></div><div class="tile t-r"><b>${n("off")}</b><span>${esc(t("nOff"))}</span></div>`;
+  const ord={break:0,working:1,off:2};
+  $("board").innerHTML=st.length?st.slice().sort((a,b)=>ord[a.s]-ord[b.s]).map(({p,s,l})=>{
+    const last=l[l.length-1];let cls=s,body="";
+    if(s==="break"){const d=now-last.ts;const ov=d>lim;if(ov)cls+=" over";
+      body=`<div class="st">🟡 ${esc(t("onBreak"))} ${esc(t("since"))} ${esc(tm(last.ts))}</div><div class="tmr">${mmss(d)}</div>${ov?`<div class="warn">${esc(t("over"))} ${Math.floor((d-lim)/60000)} ${esc(t("min"))}</div>`:""}`}
+    else if(s==="working"){const st0=l.slice().reverse().find(x=>x.act==="start");
+      body=`<div class="st">🟢 ${esc(t("working"))} ${esc(t("since"))} ${esc(tm(st0?st0.ts:last.ts))}</div><div class="tmr">${hm(totals(p.code)[0])}</div>`}
+    else body=`<div class="st">⚪ ${esc(last?t("lastOut")+" "+tm(last.ts):t("notYet"))}</div>${last?`<div class="tmr">${hm(totals(p.code)[0])}</div>`:""}`;
+    const [,b]=totals(p.code);
+    return `<div class="sc ${cls}"><div class="nm">${esc(p.name)}</div><div class="cd">${esc(t("cCode"))} ${esc(p.code)}${l.length?" · "+esc(t("cBrk"))+" "+hm(b):""}</div>${body}</div>`}).join(""):`<p class="empty">${esc(t("noStaff"))}</p>`;
+  $("staff").innerHTML=S.staff.map(p=>{const s=status(p.code),[w,b]=totals(p.code),f=logOf(p.code)[0];
+    return `<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td><span class="pill p-${s}">${esc(t(s))}</span></td><td class="n">${f?esc(tm(f.ts)):"—"}</td><td class="n">${hm(w)}</td><td class="n">${hm(b)}</td><td><button class="del" data-del="${esc(p.code)}" aria-label="Remove ${esc(p.name)}">✕</button></td></tr>`}).join("");
+  const L=S.log.slice().reverse();
+  $("log").innerHTML=L.length?L.map(x=>`<tr><td class="n">${esc(tms(x.ts))}</td><td>${esc(x.name)}</td><td><span class="pill p-${esc(x.act)}">${esc(t("a_"+x.act))}</span></td></tr>`).join(""):`<tr><td colspan="3" class="empty">${esc(t("empty"))}</td></tr>`;
+}
+$("limit").addEventListener("change",e=>{const v=Math.max(5,Math.min(120,+e.target.value||30));S.limit=v;e.target.value=v;save();render()});
+$("staff").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b)return;const c=b.dataset.del;
+  if(db){try{await db.collection("staff").doc("s"+c).delete()}catch(x){}}else{S.staff=S.staff.filter(s=>s.code!==c);save();render()}});
+$("addF").addEventListener("submit",async e=>{e.preventDefault();const c=$("fCode").value.replace(/\D/g,""),n=$("fName").value.trim();if(!c||!n)return;
+  $("fCode").value="";$("fName").value="";
+  if(db){try{await db.collection("staff").doc("s"+c).set({code:c,name:n})}catch(x){}}
+  else{const ex=S.staff.find(s=>s.code===c);if(ex)ex.name=n;else S.staff.push({code:c,name:n});S.staff.sort((a,b)=>a.code.localeCompare(b.code));save();render()}});
+$("clearLog").onclick=async()=>{const ids=S.log.map(x=>x._id).filter(Boolean);S.log=[];render();
+  if(db){for(const id of ids){try{await db.collection("punches").doc(id).delete()}catch(x){}}}else save()};
+$("copyCsv").onclick=async()=>{const rows=[["Date","Code","Name","Status","First in","Worked (h)","Break (h)"]].concat(S.staff.map(p=>{const[w,b]=totals(p.code),f=logOf(p.code)[0];return[S.day,p.code,p.name,status(p.code),f?tm(f.ts):"",(w/3600000).toFixed(2),(b/3600000).toFixed(2)]}));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  try{await navigator.clipboard.writeText(csv);$("copyMsg").textContent=t("copied")}catch(e){$("copyMsg").textContent=t("copyFail")}};
+
+/* ---------- views ---------- */
+const view=()=>location.hash==="#manager"?"manager":"kiosk";
+function route(){const v=view(),m=v==="manager";
+  $("vKiosk").hidden=m;$("vLock").hidden=!m||unlocked;$("vMgr").hidden=!m||!unlocked;$("vMgr2").hidden=!m||!unlocked;
+  $("navLink").href=m?"#":"#manager";render()}
+window.addEventListener("hashchange",route);
+
+function render(){
+  const m=view()==="manager";
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
+  $("hTitle").textContent=t(m?"mTitle":"kTitle");$("hIntro").textContent=t(m?"mIntro":"kIntro");$("navLink").textContent=t(m?"toKiosk":"toMgr");
+  $("fCode").placeholder=t("phCode");$("fName").placeholder=t("phName");
+  if(document.activeElement!==$("limit"))$("limit").value=S.limit;
+  $("lEn").setAttribute("aria-pressed",S.lang==="en");$("lNe").setAttribute("aria-pressed",S.lang==="ne");
+  $("sync").className="sync"+(sync==="live"?" live":"");$("syncT").textContent=t(sync);
+  $("inCount").textContent=S.staff.filter(p=>status(p.code)!=="off").length+" "+t("inside");
+  if(m&&unlocked)renderMgr();
+}
+$("lEn").onclick=()=>{S.lang="en";save();render()};$("lNe").onclick=()=>{S.lang="ne";save();render()};
+
+/* ---------- shared data ---------- */
+function subPunches(){if(unPunch)unPunch();
+  unPunch=db.collection("punches").where("day","==",S.day).onSnapshot(s=>{
+    S.log=s.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>a.ts-b.ts);if(!s.metadata.fromCache){sync="live";clearTimeout(wait)}render()},
+    ()=>{sync="offline";render()})}
+let wait=null;
+if(window.claude&&claude.use){claude.use("db").then(d=>{if(!d)return;db=d;S.staff=[];S.log=[];save();
+  wait=setTimeout(()=>{if(sync!=="live"){sync="offline";render()}},10000);
+  db.collection("staff").onSnapshot(s=>{S.staff=s.docs.map(x=>x.data()).filter(x=>x&&x.code).sort((a,b)=>String(a.code).localeCompare(String(b.code)));if(!s.metadata.fromCache){sync="live";clearTimeout(wait)}render()},()=>{sync="offline";render()});
+  subPunches();render()}).catch(()=>{})}
+
+const tick=()=>{const d=new Date();$("clock").textContent=d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+  $("date").textContent=d.toLocaleDateString(S.lang==="ne"?"ne-NP":"en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  if(S.day!==today()){S.day=today();S.log=[];if(db)subPunches();else save();render()}
+  else if(view()==="manager"&&unlocked)renderMgr()};
+tick();setInterval(tick,1000);
+route();showCode();
+}
+</script>
+</body>
+</html>

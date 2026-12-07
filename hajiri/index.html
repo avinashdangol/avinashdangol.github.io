@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hajiri Attendance Kiosk</title>
-<meta name="claude:search" content="A working prototype of a staff attendance time clock kiosk with a separate manager screen. A worker types a personal code on a number keypad, then presses green to start work, yellow to go on break and yellow again to come back, or red to end the shift. The PIN-protected manager screen shows live who is working, who is on break with a break timer, hours worked today and the full punch log. Looks like a wall-mounted punch clock with an LCD screen.">
+<meta name="claude:search" content="A working prototype of a staff attendance time clock kiosk with a separate manager screen. A worker types a personal code on a number keypad, then presses green to start work, yellow to go on break and yellow again to come back, or red to end the shift. The PIN-protected manager screen shows live who is working, who is on break with a break timer, hours worked today and the full punch log. Clean navy and slate business styling, like a modern wall-mounted punch clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: practical, friendly, shop-floor tool.
    IDEA: a wall-mounted punch clock in a staff room, plus the manager's live board in the office.
    PICTURE: the device itself — LCD, keypad, three big buttons; manager: a board of staff cards with timers.
-   COLOUR and TYPE: graphite body, green LCD, green/yellow/red; Space Grotesk + Inter, mono on the screen.
+   COLOUR and TYPE: navy/slate body, dark screen, green/amber/red actions; IBM Plex Sans, Plex Mono for times.
    LAYOUT: kiosk view and manager view switch by #manager; cards and tables stack on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#eef0ee,#121413);--ink:light-dark(#16181a,#e9ece9);--mut:light-dark(#5d6460,#9aa39e);--card:light-dark(#fff,#1b1e1c);--line:light-dark(#d9ddda,#2c312e);--go:#1fa84f;--br:#f2b705;--end:#d93a2b}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0e131a);--ink:light-dark(#0f172a,#e5e9ef);--mut:light-dark(#64748b,#94a3b8);--card:light-dark(#fff,#161c25);--line:light-dark(#e2e8f0,#263041);--go:#15803d;--br:#d97706;--end:#dc2626;--brand:#1e3a8a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IBM Plex Sans",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0;text-wrap:balance}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
 button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
@@ -34,10 +34,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:transparent;color:var(--ink);padding:10px 16px;min-height:44px}
-.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lang button[aria-pressed=true]{background:var(--brand);color:#fff}
 .sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .sync i{width:8px;height:8px;border-radius:50%;background:#999}.sync.live i{background:var(--go)}
-.nav{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px}
+.nav{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
 </style>
 <header class="band" style="padding-bottom:0">
   <div class="top">
@@ -57,31 +57,31 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3
 </header>
 
 <style>
-.dev{background:linear-gradient(160deg,#3a3f3c,#1d201e 60%);border-radius:28px;padding:clamp(16px,3vw,30px);box-shadow:0 30px 60px -25px #000a,inset 0 1px 0 #fff2;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);color:#e9ece9}
-.brand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:700 14px "Space Grotesk";color:#c9cfcb}
-.brand i{width:10px;height:10px;border-radius:50%;background:var(--go);box-shadow:0 0 10px var(--go);display:inline-block;margin-right:8px}
-.lcd{background:#0c1a10;border-radius:16px;border:6px solid #0a0c0b;box-shadow:inset 0 0 40px #000c;padding:20px;font-family:"Share Tech Mono",monospace;color:#9ef0b0;display:flex;flex-direction:column;min-height:330px;position:relative;overflow:hidden}
-.lcd .row{display:flex;justify-content:space-between;color:#6fbf83;font-size:15px}
-.clock{font-size:clamp(46px,7vw,78px);line-height:1;color:#c8ffd5;text-shadow:0 0 14px #5fe08a66;margin:14px 0 4px}
+.dev{background:linear-gradient(180deg,#1e293b,#0f172a);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 24px 48px -24px #0f172a99,inset 0 1px 0 #ffffff14;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,30px);color:#e9ece9}
+.brand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:600 13px "IBM Plex Sans";letter-spacing:.04em;color:#cbd5e1}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--go);box-shadow:0 0 0 3px #15803d40;display:inline-block;margin-right:8px}
+.lcd{background:#0b1220;border-radius:14px;border:1px solid #334155;padding:22px;font-family:"IBM Plex Sans",sans-serif;color:#e2e8f0;display:flex;flex-direction:column;min-height:330px;position:relative;overflow:hidden}
+.lcd .row{display:flex;justify-content:space-between;color:#94a3b8;font-size:14px;font-weight:500}
+.clock{font:500 clamp(46px,7vw,76px)/1 "IBM Plex Mono",monospace;color:#fff;margin:16px 0 6px;font-variant-numeric:tabular-nums}
 .code{margin-top:auto;font-size:22px}
-.code b{display:inline-block;min-width:4ch;border-bottom:2px solid #6fbf83;color:#fff;letter-spacing:.2em}
+.code b{display:inline-block;min-width:4ch;border-bottom:2px solid #64748b;color:#fff;letter-spacing:.2em;font-family:"IBM Plex Mono",monospace}
 .msg{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;color:#fff}
 .msg.on{display:flex;animation:pop .25s ease-out}
-.msg .big{font:700 clamp(28px,4vw,40px)/1.1 "Space Grotesk"}
+.msg .big{font:600 clamp(28px,4vw,40px)/1.1 "IBM Plex Sans"}
 .msg .nm{font-size:22px;margin-top:10px}.msg .sm{font-size:15px;opacity:.85;margin-top:8px}
-.msg.g{background:#137a37}.msg.y{background:#b58700}.msg.r{background:#a52416}.msg.e{background:#3b3f3d}
+.msg.g{background:#15803d}.msg.y{background:#b45309}.msg.r{background:#b91c1c}.msg.e{background:#334155}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
 .ctl{display:flex;flex-direction:column;gap:14px}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pad button{min-height:60px;border-radius:12px;border:0;background:linear-gradient(#f4f5f4,#cfd3d0);color:#1b1e1c;font:700 24px "Space Grotesk";box-shadow:0 4px 0 #8e9490}
-.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #8e9490}
-.pad .fn{font-size:16px;background:linear-gradient(#5b615d,#434845);color:#fff;box-shadow:0 4px 0 #222}
+.pad button{min-height:60px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:500 24px "IBM Plex Sans";box-shadow:0 1px 2px #0f172a33}
+.pad button:active{background:#e2e8f0;transform:translateY(1px)}
+.pad .fn{font-size:16px;background:#334155;border-color:#475569;color:#fff}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.acts button{border:0;border-radius:14px;min-height:78px;color:#fff;font:700 15px/1.2 "Space Grotesk";padding:8px;box-shadow:0 5px 0 #0007}
-.acts button:active{transform:translateY(3px);box-shadow:0 2px 0 #0007}
-.acts .g{background:var(--go)}.acts .y{background:var(--br);color:#1b1e1c}.acts .r{background:var(--end)}
-.acts span{display:block;font:400 12px Inter;opacity:.9;margin-top:4px}
-.hint{font-size:13px;color:#a8b0ab;margin:0}
+.acts button{border:0;border-radius:10px;min-height:76px;color:#fff;font:600 15px/1.2 "IBM Plex Sans";letter-spacing:.03em;padding:8px;box-shadow:0 2px 6px #0006}
+.acts button:active{transform:translateY(1px);filter:brightness(.92)}
+.acts .g{background:var(--go)}.acts .y{background:var(--br)}.acts .r{background:var(--end)}
+.acts span{display:block;font:400 12px "IBM Plex Sans";opacity:.9;margin-top:4px}
+.hint{font-size:13px;color:#94a3b8;margin:0}
 @media(max-width:760px){.dev{grid-template-columns:minmax(0,1fr)}.lcd{min-height:260px}}
 </style>
 <section class="band" id="vKiosk">
@@ -107,12 +107,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3
 </section>
 
 <style>
-.lock{max-width:380px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;text-align:center}
+.lock{max-width:380px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px -12px #0f172a33;padding:26px;text-align:center}
 .lock h2{font-size:26px;margin-bottom:6px}.lock p{color:var(--mut);margin:0 0 16px;font-size:15px}
 .dots{display:flex;justify-content:center;gap:12px;margin:8px 0 16px}
-.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand)}.dots i.f{background:var(--brand)}
 .mpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mpad button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px "Space Grotesk"}
+.mpad button{min-height:54px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 20px "IBM Plex Sans"}
 .lerr{color:var(--end);min-height:22px;font-size:14px;margin-top:10px}
 .sample{font-size:13px;color:var(--mut);margin-top:6px}
 </style>
@@ -129,16 +129,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3
 
 <style>
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.tile{border-radius:18px;padding:18px 20px;color:#fff}
-.tile b{display:block;font:700 clamp(40px,6vw,60px)/1 "Space Grotesk"}
-.tile span{font-size:15px;opacity:.95}
-.t-g{background:#168a40}.t-y{background:#c99600;color:#1b1e1c}.t-r{background:#3d4240}
+.tile{border-radius:14px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-top:4px solid}
+.tile b{display:block;font:600 clamp(38px,5.5vw,54px)/1 "IBM Plex Sans";font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--mut);font-weight:500}
+.t-g{border-top-color:var(--go)}.t-g b{color:var(--go)}.t-y{border-top-color:var(--br)}.t-y b{color:var(--br)}.t-r{border-top-color:#64748b}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.sc{background:var(--card);border:1px solid var(--line);border-left:8px solid #8a918d;border-radius:16px;padding:16px 18px}
-.sc.working{border-left-color:var(--go)}.sc.break{border-left-color:var(--br)}.sc.over{border-left-color:var(--end);background:light-dark(#fff3f1,#2a1714)}
-.sc .nm{font:700 20px "Space Grotesk"}.sc .cd{color:var(--mut);font-size:13px}
-.sc .st{margin-top:10px;font-weight:600}
-.sc .tmr{font:700 30px/1.1 "Share Tech Mono",monospace;margin-top:4px;font-variant-numeric:tabular-nums}
+.sc{background:var(--card);border:1px solid var(--line);border-left:5px solid #94a3b8;border-radius:12px;box-shadow:0 1px 2px #0f172a0f;padding:16px 18px}
+.sc.working{border-left-color:var(--go)}.sc.break{border-left-color:var(--br)}.sc.over{border-left-color:var(--end);background:light-dark(#fef2f2,#2a1516)}
+.sc .nm{font:600 18px "IBM Plex Sans"}.sc .cd{color:var(--mut);font-size:13px}
+.sc .st{margin-top:10px;font-weight:500;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}.sc .st::before{content:"";width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}.sc.working .st::before{background:var(--go)}.sc.break .st::before{background:var(--br)}.sc.over .st::before{background:var(--end)}
+.sc .tmr{font:500 28px/1.1 "IBM Plex Mono",monospace;margin-top:4px;font-variant-numeric:tabular-nums}
 .sc .ex{font-size:13px;color:var(--mut);margin-top:6px}
 .sc.over .tmr,.sc.over .warn{color:var(--end)}.warn{font-size:14px;font-weight:600;margin-top:4px}
 .mrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 14px}
@@ -158,18 +158,18 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3
 
 <style>
 .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding-top:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 1px 2px #0f172a0f}
 .card h2{font-size:24px;margin-bottom:4px}.card .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding:8px 6px}
 td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
-.p-working,.p-start,.p-back{background:#1fa84f22;color:#13893e}.p-break{background:#f2b70533;color:#8a6800}.p-off,.p-end{background:#d93a2b1f;color:#b02d1f}
+.p-working,.p-start,.p-back{background:#15803d1a;color:#15803d}.p-break{background:#d977061f;color:#b45309}.p-off,.p-end{background:#64748b1f;color:light-dark(#475569,#cbd5e1)}
 form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 #fCode{width:6em}#fName{flex:1 1 10em}
-.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600}
+.btn{border:0;border-radius:8px;padding:10px 16px;min-height:44px;background:var(--brand);color:#fff;font-weight:600}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .del{border:0;background:none;color:var(--mut);min-width:44px;min-height:36px}
 .note{font-size:13px;color:var(--mut);margin:12px 0 0}
@@ -300,10 +300,10 @@ function renderMgr(){
   $("board").innerHTML=st.length?st.slice().sort((a,b)=>ord[a.s]-ord[b.s]).map(({p,s,l})=>{
     const last=l[l.length-1];let cls=s,body="";
     if(s==="break"){const d=now-last.ts;const ov=d>lim;if(ov)cls+=" over";
-      body=`<div class="st">🟡 ${esc(t("onBreak"))} ${esc(t("since"))} ${esc(tm(last.ts))}</div><div class="tmr">${mmss(d)}</div>${ov?`<div class="warn">${esc(t("over"))} ${Math.floor((d-lim)/60000)} ${esc(t("min"))}</div>`:""}`}
+      body=`<div class="st">${esc(t("onBreak"))} ${esc(t("since"))} ${esc(tm(last.ts))}</div><div class="tmr">${mmss(d)}</div>${ov?`<div class="warn">${esc(t("over"))} ${Math.floor((d-lim)/60000)} ${esc(t("min"))}</div>`:""}`}
     else if(s==="working"){const st0=l.slice().reverse().find(x=>x.act==="start");
-      body=`<div class="st">🟢 ${esc(t("working"))} ${esc(t("since"))} ${esc(tm(st0?st0.ts:last.ts))}</div><div class="tmr">${hm(totals(p.code)[0])}</div>`}
-    else body=`<div class="st">⚪ ${esc(last?t("lastOut")+" "+tm(last.ts):t("notYet"))}</div>${last?`<div class="tmr">${hm(totals(p.code)[0])}</div>`:""}`;
+      body=`<div class="st">${esc(t("working"))} ${esc(t("since"))} ${esc(tm(st0?st0.ts:last.ts))}</div><div class="tmr">${hm(totals(p.code)[0])}</div>`}
+    else body=`<div class="st">${esc(last?t("lastOut")+" "+tm(last.ts):t("notYet"))}</div>${last?`<div class="tmr">${hm(totals(p.code)[0])}</div>`:""}`;
     const [,b]=totals(p.code);
     return `<div class="sc ${cls}"><div class="nm">${esc(p.name)}</div><div class="cd">${esc(t("cCode"))} ${esc(p.code)}${l.length?" · "+esc(t("cBrk"))+" "+hm(b):""}</div>${body}</div>`}).join(""):`<p class="empty">${esc(t("noStaff"))}</p>`;
   $("staff").innerHTML=S.staff.map(p=>{const s=status(p.code),[w,b]=totals(p.code),f=logOf(p.code)[0];

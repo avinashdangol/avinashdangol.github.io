@@ -2,6 +2,7 @@
 <html lang="ne">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShuvaYatraBus – शुभयात्रा बस टिकट</title>
 <meta name="claude:search" content="ShuvaYatraBus (शुभयात्रा बस): a simple bus ticket booking site in Nepali and English for buses from Kathmandu to more than twenty cities in Nepal and back. Three big steps: pick where and when, pick a bus by time, number and price, pick a seat and enter name and phone, then get an e-ticket with live bus tracking along the route and the driver contact. Includes reserved women and elderly seats, a refund policy and fares based on the government list. Crimson and deep blue, like a bus counter ticket; similar to redBus or a bus sewa site.">
@@ -21,8 +22,8 @@
    PICTURE: the booking tool itself: big step cards, seat map, e-ticket
    COLOUR and TYPE: flag crimson + deep blue on white; Mukta (Devanagari + Latin), large sizes
    LAYOUT: one column, max 760px, three numbered steps, big 56px buttons */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1226);--ink:light-dark(#14182b,#eef0f8);--mut:light-dark(#555b72,#a4abc4);--red:#dc143c;--blue:light-dark(#003893,#6b96ff);--card:light-dark(#f3f5fb,#151d38);--line:light-dark(#d9deea,#263052);--wom:light-dark(#c2185b,#ff6fa8);--pri:light-dark(#00796b,#4fd1c0);--ok:light-dark(#0a7a4a,#4fd39a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#fff,#0c1226);--ink:light-dark(#14182b,#eef0f8);--mut:light-dark(#555b72,#a4abc4);--red:#dc143c;--blue:light-dark(#003893,#6b96ff);--card:light-dark(#f3f5fb,#151d38);--line:light-dark(#d9deea,#263052);--wom:light-dark(#c2185b,#ff6fa8);--pri:light-dark(#00796b,#4fd1c0);--ok:light-dark(#0a7a4a,#4fd39a)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
@@ -36,7 +37,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <body>
 
 <style>
-header{background:var(--blue);color:#fff;padding:14px 0 54px;position:relative}
+header{background:#003893;color:#fff;padding:14px 0 54px;position:relative}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:var(--red);clip-path:polygon(0 60%,100% 0,100% 100%,0 100%)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{font-weight:800;font-size:26px;letter-spacing:-.5px;background:none;border:0;color:#fff;padding:0}.logo span{color:#ffd0d8}

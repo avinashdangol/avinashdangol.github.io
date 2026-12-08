@@ -83,7 +83,7 @@ select,input[type=text],input[type=tel],input[type=date]{width:100%;min-height:5
   </div>
   <label class="l" data-t="when"></label>
   <div class="pills" id="days"></div>
-  <input type="date" id="date" hidden aria-label="Date" style="margin-top:8px">
+  
   <button class="big" id="go" data-t="search"></button>
   <p class="note" data-t="fareNote"></p>
  </section>
@@ -215,6 +215,22 @@ select,input[type=text],input[type=tel],input[type=date]{width:100%;min-height:5
 </style>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="trT"><div class="sheet"><div class="sh"><h2 class="q" id="trT" style="margin:0" data-t="trackT"></h2><button class="x" id="ovx" aria-label="Close">✕</button></div><div id="trBody"></div></div></div>
 
+<style>
+.cal .nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.cal .nav button{min-width:52px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:22px}
+.cal .nav button:disabled{opacity:.35}
+.cal .mt{text-align:center;font-weight:800;font-size:20px;line-height:1.2}.cal .mt small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.sys{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.grid7 .wd{text-align:center;font-size:13px;color:var(--mut);font-weight:600}
+.grid7 .wd.sat,.dy.sat b{color:var(--red)}
+.dy{min-height:54px;border-radius:10px;border:2px solid transparent;background:var(--card);padding:2px;line-height:1.05}
+.dy b{display:block;font-size:19px}.dy small{display:block;font-size:12px;color:var(--mut)}
+.dy:disabled{background:none;opacity:.35;cursor:not-allowed}
+.dy.today{border-color:var(--line)}.dy.on{background:var(--blue);border-color:var(--blue)}.dy.on b,.dy.on small{color:#fff}
+</style>
+<div class="ov" id="calOv" hidden role="dialog" aria-modal="true" aria-labelledby="calT"><div class="sheet cal"><div class="sh"><h2 class="q" id="calT" style="margin:0" data-t="pickDate"></h2><button class="x" id="calX" aria-label="Close">✕</button></div><div id="calBody"></div></div></div>
+
 <footer class="wrap note" style="padding:6px 16px 30px" data-t="foot"></footer>
 
 <script>
@@ -234,6 +250,7 @@ booked:'✓ टिकट बुक भयो! चढ्दा यो PNR नम�
 cancel:'टिकट रद्द गर्नुहोस्',sure:'पक्का? फिर्ता: {r}',cancelled:'रद्द भयो',refunded:'फिर्ता: {r}',rs:'रु',loc:'ne-NP',
 foot:'शुभयात्रा बस (ShuvaYatraBus) · नमूना वेबसाइट। बस, नम्बर प्लेट र समय उदाहरण मात्र हुन्। भाडा सरकारी दरमा आधारित अनुमान हो।',
 types:{mi:'माइक्रो',no:'साधारण',dx:'डिलक्स',sd:'सुपर डिलक्स'},
+pickDate:'मिति छान्नुहोस्',bsName:'नेपाली (बि.सं.)',adName:'अंग्रेजी (ई.सं.)',wd:['आइत','सोम','मंगल','बुध','बिही','शुक्र','शनि'],
 track:'📍 बस कहाँ पुग्यो?',trackT:'बस कहाँ पुग्यो?',notYet:'बस छुट्न {h} बाँकी',notYetS:'बस छुटेपछि यहाँ बस कहाँ छ भनेर देखिन्छ।',moving:'बस {a} नजिक छ',movingS:'{c} पुग्ने अनुमानित समय: {t}',arrived:'बस {c} पुगिसक्यो',
 upd:'अपडेट: {m} मिनेट अगाडि',demo:'चलिरहेको बस कस्तो देखिन्छ? नमूना हेर्नुहोस्',demoOn:'नमूना देखाउँदै',min:'मिनेट',
 drvT:'चालक',call:'📞 फोन गर्नुहोस्',drvLock:'बस छुट्नु २ घण्टा अगाडि चालकको नम्बर खुल्छ।',drvSample:'नमूना — साँचो नम्बर बस कम्पनीले राख्छ।',
@@ -252,6 +269,7 @@ booked:'✓ Ticket booked! Show this PNR number when you board.',noTickets:'No t
 cancel:'Cancel ticket',sure:'Sure? Refund: {r}',cancelled:'Cancelled',refunded:'Refund: {r}',rs:'Rs',loc:'en-GB',
 foot:'ShuvaYatraBus · prototype website. Buses, plates and times are examples. Fares are estimates based on government rates.',
 types:{mi:'Micro',no:'Normal',dx:'Deluxe',sd:'Super deluxe'},
+pickDate:'Choose a date',bsName:'Nepali (B.S.)',adName:'English (A.D.)',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
 track:'📍 Where is my bus?',trackT:'Where is my bus?',notYet:'Bus leaves in {h}',notYetS:'Once the bus leaves, you will see where it is here.',moving:'Bus is near {a}',movingS:'Expected at {c}: {t}',arrived:'Bus has reached {c}',
 upd:'Updated {m} min ago',demo:'See how a moving bus looks (demo)',demoOn:'Showing demo',min:'min',
 drvT:'Driver',call:'📞 Call',drvLock:'The driver’s number opens 2 hours before departure.',drvSample:'Sample — the bus company adds the real number.',
@@ -303,14 +321,27 @@ const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const NE='०१२३४५६७८९';
 const D2=s=>String(s).replace(/\d/g,d=>NE[d]);
+let pick='',calSys=null,calM=null;
 let lang=store.get('yatrabus.lang','ne'),tickets=store.get('yatra.tickets',[]),buses=[],bus=null,seats=[],gender=-1,pay='esewa',dayI=1,view='book',flash=false,curDate='';
 const li=()=>lang==='ne'?1:0,t=k=>T[lang][k];
 const D=s=>lang==='ne'?D2(s):String(s);
 const L=x=>Array.isArray(x)?x[li()]:(x&&typeof x==='object'?(x[lang]??x.en):x);
 const money=n=>`${t('rs')} ${D(Math.round(n).toLocaleString('en-IN'))}`;
 const city=k=>C[k]?C[k][li()]:k;
-const MN=['जनवरी','फेब्रुअरी','मार्च','अप्रिल','मे','जुन','जुलाई','अगस्ट','सेप्टेम्बर','अक्टोबर','नोभेम्बर','डिसेम्बर'],WD=['आइत','सोम','मंगल','बुध','बिही','शुक्र','शनि'];
-const dstr=(s,o)=>{const d=new Date(s+'T00:00');if(lang!=='ne')return d.toLocaleDateString('en-GB',o);return (o.weekday?WD[d.getDay()]+', ':'')+D2(d.getDate())+' '+MN[d.getMonth()]+(o.year?' '+D2(d.getFullYear()):'')};
+// Bikram Sambat month lengths (source: nepali-date-converter table; checked: 1 Baisakh 2083 = 14 Apr 2026, 1 Poush 2083 = 16 Dec 2026)
+const BSY={2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30]};
+const BS0=Date.UTC(2026,3,14);
+const BMN=[['Baisakh','बैशाख'],['Jestha','जेठ'],['Asar','असार'],['Shrawan','साउन'],['Bhadra','भदौ'],['Asoj','असोज'],['Kartik','कात्तिक'],['Mangsir','मंसिर'],['Poush','पुस'],['Magh','माघ'],['Falgun','फागुन'],['Chaitra','चैत']];
+const AMN=['जनवरी','फेब्रुअरी','मार्च','अप्रिल','मे','जुन','जुलाई','अगस्ट','सेप्टेम्बर','अक्टोबर','नोभेम्बर','डिसेम्बर'];
+const utc=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
+const fromUTC=ms=>{const d=new Date(ms);return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`};
+function toBS(ad){let n=Math.round((utc(ad)-BS0)/864e5);if(n<0)return null;for(const y of Object.keys(BSY).map(Number))for(let m=0;m<12;m++){const L=BSY[y][m];if(n<L)return{y,m,d:n+1};n-=L}return null}
+function fromBS(y,m,d){let n=0;for(const yy of Object.keys(BSY).map(Number)){if(yy>y)break;for(let mm=0;mm<12;mm++){if(yy===y&&mm===m)return fromUTC(BS0+(n+d-1)*864e5);n+=BSY[yy][mm]}}return null}
+const bsStr=(ad,yr)=>{const b=toBS(ad);if(!b)return'';return lang==='ne'?`${BMN[b.m][1]} ${D2(b.d)}${yr?', '+D2(b.y):''}`:`${b.d} ${BMN[b.m][0]}${yr?' '+b.y:''}`};
+const adStr=(ad,o)=>{const d=new Date(ad+'T00:00');if(lang==='ne')return (o.weekday?T.ne.wd[d.getDay()]+', ':'')+D2(d.getDate())+' '+AMN[d.getMonth()]+(o.year?' '+D2(d.getFullYear()):'');return d.toLocaleDateString('en-GB',o)};
+// both calendars: Nepali first in Nepali mode, English first in English mode
+const dstr=(s,o)=>{const yr=!!o.year,wk=o.weekday?(lang==='ne'?T.ne.wd:T.en.wd)[new Date(s+'T00:00').getDay()]+', ':'';
+  return lang==='ne'?`${wk}${bsStr(s,yr)} (${adStr(s,{year:yr})})`:`${wk}${adStr(s,yr?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'})} (${bsStr(s,yr)})`};
 const addT=(s,h)=>{const[a,b]=s.split(':').map(Number),m=a*60+b+Math.round(h*60);return{t:String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),next:m>=1440}};
 const fmt12=s=>{let[h,m]=s.split(':').map(Number);const hh=(h%12)||12,mm=String(m).padStart(2,'0');
   if(lang==='ne')return D2(`${hh}:${mm}`)+' '+(h<4?'राति':h<12?'बिहान':h<17?'दिउँसो':h<19?'साँझ':'राति');return `${hh}:${mm} ${h<12?'am':'pm'}`};
@@ -324,7 +355,7 @@ function fillCities(){
   $('to').innerHTML=tos.map(k=>`<option value="${k}">${esc(city(k))}</option>`).join('');$('to').value=tos.includes(to)?to:tos[0];
 }
 function fillDays(){
-  $('days').innerHTML=T[lang].days.map((d,i)=>{const sub=i<3?dstr(plus(i),{day:'numeric',month:'short'}):(dayI===3&&$('date').value?dstr($('date').value,{day:'numeric',month:'short'}):'📅');
+  $('days').innerHTML=T[lang].days.map((d,i)=>{const ad=i<3?plus(i):(dayI===3&&pick?pick:'');const sub=ad?(lang==='ne'?bsStr(ad)+' · '+adStr(ad,{}):adStr(ad,{day:'numeric',month:'short'})+' · '+bsStr(ad)):'📅';
    return `<button type="button" class="pill${i===dayI?' on':''}" data-d="${i}">${esc(d)}<small>${esc(sub)}</small></button>`}).join('');
 }
 function applyLang(){
@@ -340,6 +371,7 @@ function applyLang(){
   if(bus){const v=$('bp').selectedIndex;fillStops();$('bp').selectedIndex=Math.max(0,v);renderSeats()}
   if(view==='mine')renderTickets();
   if(trackPnr)renderTrack();
+  if(!$('calOv').hidden)renderCal();
 }
 
 function types(k){const h=C[k][3];return C[k][6]?['mi','no','mi','no']:h<=7?['no','dx','sd','dx']:['dx','sd','no','dx']}
@@ -371,7 +403,7 @@ function show(v){view=v;$('app').hidden=v!=='book';$('mine').hidden=v!=='mine';$
 function step(n){$('s2').hidden=n<2;$('s3').hidden=n<3;($('s'+n)).scrollIntoView({behavior:'smooth',block:'start'})}
 
 function search(){
-  curDate=dayI<3?plus(dayI):($('date').value||plus(1));
+  curDate=dayI<3?plus(dayI):(pick||plus(1));
   buses=makeBuses($('from').value,$('to').value,curDate);bus=null;seats=[];
   renderList();step(2);
 }
@@ -425,6 +457,27 @@ function renderTrack(){
    <p class="note">${esc(t('trackNote'))}</p>`;
 }
 function driverBox(x,d,open){return `<div class="drvbox"><div><b>${esc(t('drvT'))}</b>${esc(d[li()])}<br><span class="num">${open?'98XX-XXX-XXX':'••••••••••'}</span><div class="note" style="margin:2px 0 0">${esc(open?t('drvSample'):t('drvLock'))}</div></div><button class="call" disabled>${esc(t('call'))}</button></div>`}
+function openCal(){calSys=calSys||(lang==='ne'?'bs':'ad');const base=pick||plus(3);
+  if(calSys==='bs'){const b=toBS(base);calM={y:b.y,m:b.m}}else{const d=new Date(base+'T00:00');calM={y:d.getFullYear(),m:d.getMonth()}}
+  $('calOv').hidden=false;document.body.style.overflow='hidden';renderCal()}
+function closeCal(){$('calOv').hidden=true;document.body.style.overflow=''}
+function renderCal(){
+  const min=plus(0),max=plus(90),today=plus(0);let first,len;
+  if(calSys==='bs'){first=fromBS(calM.y,calM.m,1);len=BSY[calM.y][calM.m]}else{first=ymd(new Date(calM.y,calM.m,1));len=new Date(calM.y,calM.m+1,0).getDate()}
+  const last=fromUTC(utc(first)+(len-1)*864e5),lead=new Date(first+'T00:00').getDay();
+  const bsT=a=>{const b=toBS(a);return lang==='ne'?`${BMN[b.m][1]} ${D2(b.y)}`:`${BMN[b.m][0]} ${b.y}`};
+  const adT=a=>{const d=new Date(a+'T00:00');return lang==='ne'?`${AMN[d.getMonth()]} ${D2(d.getFullYear())}`:d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+  const span=(f,a,b)=>f(a)===f(b)?f(a):`${f(a)} – ${f(b)}`;
+  const title=calSys==='bs'?`${bsT(first)}<small>${esc(span(adT,first,last))}</small>`:`${adT(first)}<small>${esc(span(bsT,first,last))}</small>`;
+  let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
+  for(let i=0;i<len;i++){const a=fromUTC(utc(first)+i*864e5),b=toBS(a),d=new Date(a+'T00:00'),off=a<min||a>max||!b;
+    const big=calSys==='bs'?D(b?b.d:''):D(d.getDate()),small=calSys==='bs'?(lang==='ne'?D2(d.getDate()):d.getDate()):(b?D(b.d):'');
+    cells+=`<button type="button" class="dy${d.getDay()===6?' sat':''}${a===today?' today':''}${a===pick&&dayI===3?' on':''}" data-a="${a}" ${off?'disabled':''} aria-label="${esc(dstr(a,{year:'numeric'}))}"><b>${big}</b><small>${small}</small></button>`}
+  const canPrev=first>min,canNext=last<max;
+  $('calBody').innerHTML=`<div class="sys"><button type="button" class="pill${calSys==='bs'?' on':''}" data-sys="bs">${esc(t('bsName'))}</button><button type="button" class="pill${calSys==='ad'?' on':''}" data-sys="ad">${esc(t('adName'))}</button></div>
+   <div class="nav"><button type="button" data-mv="-1" ${canPrev?'':'disabled'} aria-label="Previous month">‹</button><div class="mt">${title}</div><button type="button" data-mv="1" ${canNext?'':'disabled'} aria-label="Next month">›</button></div>
+   <div class="grid7">${T[lang].wd.map((w,i)=>`<div class="wd${i===6?' sat':''}">${esc(w)}</div>`).join('')}${cells}</div>`;
+}
 function openTrack(pnr){trackPnr=pnr;demo=false;$('ov').hidden=false;document.body.style.overflow='hidden';renderTrack();clearInterval(trTimer);trTimer=setInterval(renderTrack,30000);$('ovx').focus()}
 function closeTrack(){$('ov').hidden=true;document.body.style.overflow='';clearInterval(trTimer);trackPnr=null}
 function refundPct(x){const h=(depTime(x.date,x.dep)-new Date())/36e5;return h>=48?1:h>=24?.75:h>=6?.5:0}
@@ -439,7 +492,6 @@ function renderTickets(){
    :`<div class="empty">${esc(t('noTickets'))}</div>`;
 }
 
-$('date').min=plus(0);
 $('lang').addEventListener('click',()=>{lang=lang==='ne'?'en':'ne';store.set('yatrabus.lang',lang);$('err').textContent='';applyLang()});
 $('home').addEventListener('click',()=>show('book'));
 $('tabMine').addEventListener('click',()=>show('mine'));
@@ -449,9 +501,7 @@ $('from').addEventListener('change',()=>{fillCities();reset()});
 $('to').addEventListener('change',reset);
 $('swap').addEventListener('click',()=>{const a=$('from').value,b=$('to').value;$('from').value=b;fillCities();$('to').value=a;fillCities();reset()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dayI=+b.dataset.d;
-  if(dayI===3){$('date').hidden=false;if(!$('date').value)$('date').value=plus(3);try{$('date').showPicker()}catch(_){}}else $('date').hidden=true;
-  fillDays();reset()});
-$('date').addEventListener('change',()=>{fillDays();reset()});
+  if(dayI===3)openCal();fillDays();reset()});
 $('go').addEventListener('click',search);
 $('back1').addEventListener('click',()=>{reset();$('s1').scrollIntoView({behavior:'smooth'})});
 $('back2').addEventListener('click',()=>{bus=null;$('s3').hidden=true;renderList();step(2)});
@@ -481,8 +531,15 @@ $('tickets').addEventListener('click',e=>{const tr=e.target.closest('[data-tr]')
   if(b.dataset.sure){x.status='cx';x.refund=r;x.cancelledAt=new Date().toISOString();store.set('yatra.tickets',tickets);renderTickets()}
   else{b.dataset.sure='1';b.textContent=t('sure').replace('{r}',money(r))}});
 $('ovx').addEventListener('click',closeTrack);
+$('calX').addEventListener('click',()=>{closeCal();if(!pick){dayI=1;fillDays()}});
+$('calOv').addEventListener('click',e=>{
+  if(e.target===$('calOv')){closeCal();if(!pick){dayI=1;fillDays()}return}
+  const sy=e.target.closest('[data-sys]');if(sy){calSys=sy.dataset.sys;const ref=calSys==='bs'?toBS(pick||plus(0)):null;
+    if(calSys==='bs')calM={y:ref.y,m:ref.m};else{const d=new Date((pick||plus(0))+'T00:00');calM={y:d.getFullYear(),m:d.getMonth()}}renderCal();return}
+  const mv=e.target.closest('[data-mv]');if(mv){let m=calM.m+ +mv.dataset.mv,y=calM.y;if(m<0){m=11;y--}if(m>11){m=0;y++}calM={y,m};renderCal();return}
+  const dy=e.target.closest('[data-a]');if(dy&&!dy.disabled){pick=dy.dataset.a;dayI=3;closeCal();fillDays();reset()}});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeTrack();if(e.target.id==='demoBtn'){demo=!demo;renderTrack()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeTrack()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('ov').hidden)closeTrack();if(!$('calOv').hidden)$('calX').click()});
 applyLang();
 }
 </script>

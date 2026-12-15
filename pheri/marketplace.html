@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marketplace · Pheri Nepal</title>
+<meta name="claude:search" content="Marketplace page of Pheri Nepal, a second-hand shopping site for Nepal. Visitors browse listings of used clothes, shoes, bags and accessories, filter by category and city, search and sort by price. Grid of product cards with photos and prices in rupees, like a classifieds or resale app.">
+<meta name="description" content="Browse second-hand clothes, shoes, bags and accessories for sale across Nepal on Pheri.">
+
+<meta name="theme-color" content="#0B4A3A">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/sections.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+</head>
+<body data-page="marketplace">
+<div data-component="header"></div>
+
+<main id="main" class="app-main">
+  <section class="section section--tight">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title" data-i18n="mk.title">Marketplace</h1>
+          <p class="section__lead" data-i18n="mk.lead">Second-hand clothes, shoes, bags and accessories from people across Nepal.</p>
+        </div>
+        <a class="btn" href="sell.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="cta.startSelling">Start selling</span></a>
+      </div>
+
+      <form class="filters" id="filters" role="search">
+        <div class="search">
+          <label class="sr-only" for="q" data-i18n="mk.searchLabel">Search listings</label>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+          <input class="input" id="q" name="q" type="search" autocomplete="off" maxlength="60" placeholder="Search jackets, sneakers, bags…" data-i18n-attr="placeholder:market.searchPh">
+        </div>
+        <div class="field field--inline">
+          <label class="sr-only" for="city" data-i18n="mk.city">City</label>
+          <select class="select" id="city" name="city"></select>
+        </div>
+        <div class="field field--inline">
+          <label class="sr-only" for="sort" data-i18n="mk.sort">Sort</label>
+          <select class="select" id="sort" name="sort"></select>
+        </div>
+      </form>
+      <div class="chips" role="group" aria-label="Filter by category" data-i18n-attr="aria-label:market.filterLabel" id="cat-chips"></div>
+
+      <p class="results-count" id="count" aria-live="polite"></p>
+      <div class="market__grid" id="grid"></div>
+      <div class="market__empty" id="empty" hidden></div>
+      <div class="load-more"><button class="btn btn--outline" type="button" id="more" hidden data-i18n="mk.more">Show more</button></div>
+    </div>
+  </section>
+</main>
+
+<div data-component="footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/locales/en.js"></script>
+<script src="assets/js/locales/ne.js"></script>
+<script src="assets/vendor/supabase-2.119.2.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/marketplace.js"></script>
+</body>
+</html>

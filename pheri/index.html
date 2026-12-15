@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pheri Nepal</title>
+<meta name="claude:search" content="Bilingual English and Nepali landing page for Pheri Nepal, a planned second-hand marketplace for clothes, shoes, bags and accessories in Nepal. Visitors browse a demo product preview by category, read how buying, selling and buyer protection will work, and send a partnership message. Green gradient hero with a phone mock-up, white cards and a dark green footer, similar to a startup or marketplace homepage.">
+<meta name="description" content="Pheri Nepal (फेरि) is Nepal's own second-hand marketplace for clothes, shoes, bags and accessories. Buy, sell, reuse, with planned buyer protection and delivery across Nepal.">
+<meta name="theme-color" content="#0B4A3A">
+<meta property="og:title" content="Pheri Nepal: Buy, sell, reuse">
+<meta property="og:description" content="Nepal's own second-hand marketplace for clothes, shoes, bags and accessories.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/sections.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+</head>
+<body data-page="home" data-page-home>
+
+<div data-component="header"></div>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero__card">
+      <div class="hero__copy">
+        <span class="badge badge--on-dark" data-i18n="hero.pill">Early access · Made for Nepal</span>
+        <h1 id="hero-title" data-i18n="hero.title">Buy, sell, <em>reuse.</em><br>Pheri, in Nepal.</h1>
+        <p class="hero__lead" data-i18n="hero.lead">Nepal's own second-hand marketplace for clothes, shoes, bags and accessories. Safe payment, delivery to your door, and a fair price for every seller.</p>
+        <div class="hero__ctas">
+          <a class="btn btn--light" href="marketplace.html" data-i18n="cta.explore">Explore marketplace</a>
+          <a class="btn btn--ghost-light" href="sell.html" data-i18n="cta.startSelling">Start selling</a>
+          <a class="btn btn--text" href="#how" data-i18n="cta.learn">Learn how it works</a>
+        </div>
+      </div>
+
+      <div class="phone" aria-label="Preview of the Pheri app" data-i18n-attr="aria-label:hero.phoneLabel" role="group">
+        <div class="phone__bar">
+          <span class="phone__brand" lang="ne">फेरि</span>
+          <span class="phone__loc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="hero.phoneCity">Kathmandu</span></span>
+        </div>
+        <div class="phone__search"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="hero.phoneSearch">Search jackets, sneakers, bags…</span></div>
+        <div class="phone__grid" data-render="hero-products"></div>
+        <p class="phone__note" data-i18n="hero.phoneNote">Sample illustration of the app</p>
+      </div>
+    </div>
+
+    <!-- Trust and benefits -->
+    <ul class="trust" role="list" aria-label="Why Pheri" data-i18n-attr="aria-label:trust.label">
+      <li class="trust__item"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-shield"/></svg><b data-i18n="trust.t1">Trusted marketplace</b><span data-i18n="trust.d1">Reliable trading between real people</span></li>
+      <li class="trust__item"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-lock"/></svg><b data-i18n="trust.t2">Safe transactions</b><span data-i18n="trust.d2">Privacy first, protected payments planned</span></li>
+      <li class="trust__item"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-pin"/></svg><b data-i18n="trust.t3">Local community</b><span data-i18n="trust.d3">For people across Nepal</span></li>
+      <li class="trust__item"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-leaf"/></svg><b data-i18n="trust.t4">Sustainable shopping</b><span data-i18n="trust.d4">Give good things a second life</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="container about">
+    <div class="section__head reveal">
+      <span class="eyebrow" data-i18n="about.eyebrow">About Pheri</span>
+      <h2 id="about-title" data-i18n="about.title">A trusted place to give good things a second life</h2>
+      <p class="section__lead" data-i18n="about.lead">Many Nepali families have clothes and accessories they no longer use, and many people want good items at a lower price. Today this happens in Facebook groups and Messenger chats, with no protection for either side. Pheri brings it into one safe, simple platform.</p>
+      <p class="section__lead" data-i18n="about.lead2"><b>Pheri (फेरि)</b> means “again” in Nepali: wear it again, use it again, love it again.</p>
+    </div>
+    <div class="grid grid--2">
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg></div><h3 data-i18n="about.c1t">Anyone can join</h3><p data-i18n="about.c1d">Register as a buyer, a seller, or both, with just a phone number.</p></article>
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></div><h3 data-i18n="about.c2t">List in a minute</h3><p data-i18n="about.c2d">Take photos, set a price in NPR, choose the condition and your area. Done.</p></article>
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></div><h3 data-i18n="about.c3t">Chat and bargain</h3><p data-i18n="about.c3d">Buyers and sellers talk inside the app and can send price offers, because bargaining is part of our culture.</p></article>
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></div><h3 data-i18n="about.c4t">Delivery to your door</h3><p data-i18n="about.c4d">Choose a delivery option at checkout. The parcel is picked up from the seller and brought to the buyer.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="section section--alt" id="categories" aria-labelledby="cat-title">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow" data-i18n="cats.eyebrow">Categories</span>
+      <h2 id="cat-title" data-i18n="cats.title">What you can buy and sell</h2>
+      <p class="section__lead" data-i18n="cats.lead">Start with the things Nepali wardrobes have most of. Pick a category to browse.</p>
+    </div>
+    <div class="cats" data-render="categories"></div>
+  </div>
+</section>
+
+<!-- ============ LATEST LISTINGS ============ -->
+<section class="section" id="marketplace" aria-labelledby="market-title">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow" data-i18n="market.eyebrow">Marketplace</span>
+      <h2 id="market-title" data-i18n="market.title">Fresh on Pheri</h2>
+      <p class="section__lead" data-i18n="market.lead">The newest items from sellers across Nepal.</p>
+    </div>
+    <div class="market__grid" data-render="latest" aria-live="polite"></div>
+    <div class="market__foot">
+      <p data-i18n="market.foot">Got clothes, shoes or bags you no longer use? List them free in a minute.</p>
+      <div class="btn-row">
+        <a class="btn btn--outline" href="marketplace.html" data-i18n="market.all">See all listings</a>
+        <a class="btn" href="sell.html" data-i18n="cta.startSelling">Start selling</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section section--alt" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section__head section__head--center reveal">
+      <span class="eyebrow" data-i18n="how.eyebrow">How it works</span>
+      <h2 id="how-title" data-i18n="how.title">Simple for sellers. Safe for buyers.</h2>
+    </div>
+    <div class="how">
+      <article class="card how__card reveal">
+        <div class="how__head"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></div><h3 data-i18n="how.sellTitle">If you sell</h3></div>
+        <ol class="steps">
+          <li><div><b data-i18n="how.s1">Upload your products</b><span data-i18n="how.s1d">Take a few clear photos with your phone.</span></div></li>
+          <li><div><b data-i18n="how.s2">Add a description and price</b><span data-i18n="how.s2d">Size, brand, condition and your price in NPR.</span></div></li>
+          <li><div><b data-i18n="how.s3">Talk with buyers</b><span data-i18n="how.s3d">Answer questions and accept an offer.</span></div></li>
+          <li><div><b data-i18n="how.s4">Arrange delivery</b><span data-i18n="how.s4d">Hand the parcel to the courier or meet locally.</span></div></li>
+          <li><div><b data-i18n="how.s5">Receive your payment</b><span data-i18n="how.s5d">Paid according to the payment process once the buyer confirms.</span></div></li>
+        </ol>
+      </article>
+      <article class="card how__card how__card--buyer reveal">
+        <div class="how__head"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg></div><h3 data-i18n="how.buyTitle">If you buy</h3></div>
+        <ol class="steps">
+          <li><div><b data-i18n="how.b1">Search for products</b><span data-i18n="how.b1d">By category, price, city and condition.</span></div></li>
+          <li><div><b data-i18n="how.b2">Explore the details</b><span data-i18n="how.b2d">Photos, size, condition and seller information.</span></div></li>
+          <li><div><b data-i18n="how.b3">Contact the seller or place an order</b><span data-i18n="how.b3d">Ask questions or make an offer.</span></div></li>
+          <li><div><b data-i18n="how.b4">Arrange payment and delivery</b><span data-i18n="how.b4d">Choose how to pay and where to receive it.</span></div></li>
+          <li><div><b data-i18n="how.b5">Receive your product</b><span data-i18n="how.b5d">Check it, then confirm or report a problem.</span></div></li>
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUYER PROTECTION ============ -->
+<section class="section" id="protection" aria-labelledby="protect-title">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="protect__head"><span class="eyebrow" data-i18n="protect.eyebrow">Buyer protection</span><span class="badge badge--planned" data-i18n="common.plannedFeature">Planned feature</span></div>
+      <h2 id="protect-title" data-i18n="protect.title">The money is held until the buyer is happy</h2>
+      <p class="section__lead" data-i18n="protect.lead">This is what will make Pheri different from a Facebook group. Neither side has to trust a stranger, because the payment is held safely during delivery.</p>
+    </div>
+    <ol class="flow">
+      <li class="reveal"><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></div><div><span class="flow__n" data-i18n="protect.step1n">Step 1</span><h3 data-i18n="protect.p1">Buyer makes a payment</h3><p data-i18n="protect.p1d">Item price, delivery and a small protection fee.</p></div></li>
+      <li class="reveal"><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div><div><span class="flow__n" data-i18n="protect.step2n">Step 2</span><h3 data-i18n="protect.p2">Payment is secured</h3><p data-i18n="protect.p2d">The seller sees that the payment is held safely.</p></div></li>
+      <li class="reveal"><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></div><div><span class="flow__n" data-i18n="protect.step3n">Step 3</span><h3 data-i18n="protect.p3">Seller sends the product</h3><p data-i18n="protect.p3d">Pickup from the seller, tracking, delivery to the buyer.</p></div></li>
+      <li class="reveal"><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></div><div><span class="flow__n" data-i18n="protect.step4n">Step 4</span><h3 data-i18n="protect.p4">Buyer receives and checks it</h3><p data-i18n="protect.p4d">A short window to confirm, or report a problem with photos.</p></div></li>
+      <li class="reveal"><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div><div><span class="flow__n" data-i18n="protect.step5n">Step 5</span><h3 data-i18n="protect.p5">Seller receives payment</h3><p data-i18n="protect.p5d">Paid according to the agreed process. If there is a problem, the buyer is refunded.</p></div></li>
+    </ol>
+    <div class="notice protect__foot"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><p data-i18n="protect.note">Buyer protection is not live yet. It will launch together with secure payments (roadmap phase 3). Until then, no payments are processed on this website.</p></div>
+  </div>
+</section>
+
+<!-- ============ DELIVERY & PAYMENT ============ -->
+<section class="section section--alt" id="partners" aria-labelledby="partners-title">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow" data-i18n="partners.eyebrow">Delivery and payment</span>
+      <h2 id="partners-title" data-i18n="partners.title">Built on services Nepali people already use</h2>
+      <p class="section__lead" data-i18n="partners.lead">We plan to connect Pheri with familiar Nepali payment wallets and delivery companies.</p>
+    </div>
+    <div class="partners">
+      <article class="card partners__box reveal">
+        <h3><span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span><span data-i18n="partners.pay">Payment options</span></h3>
+        <ul class="plist">
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">eS</span>eSewa</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Kh</span>Khalti</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Fp</span>Fonepay</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">cI</span>ConnectIPS</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+        </ul>
+      </article>
+      <article class="card partners__box reveal">
+        <h3><span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span data-i18n="partners.del">Delivery options</span></h3>
+        <ul class="plist">
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Pa</span>Pathao</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">NCM</span>Nepal Can Move</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Up</span>Upaya</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">PnD</span>Pick n Drop</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+        </ul>
+      </article>
+    </div>
+    <div class="notice partners__note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><p data-i18n="partners.note">Honest status: these are planned or possible integrations, not signed partnerships. Names are shown only to explain the plan and do not mean these companies endorse or work with Pheri.</p></div>
+  </div>
+</section>
+
+<!-- ============ BUSINESS MODEL ============ -->
+<section class="section" id="model" aria-labelledby="model-title">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow" data-i18n="model.eyebrow">Business model</span>
+      <h2 id="model-title" data-i18n="model.title">How Pheri will earn money</h2>
+      <p class="section__lead" data-i18n="model.lead">Listing will be free. Pheri earns only when a sale happens or when sellers choose extra services. Exact fees will be decided after market testing.</p>
+    </div>
+    <div class="grid grid--4">
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div><h3 data-i18n="model.m1t">Buyer protection fee</h3><p data-i18n="model.m1d">A small fee on each order that pays for safe payment holding, support and refunds.</p></article>
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-percent"/></svg></div><h3 data-i18n="model.m2t">Seller commission</h3><p data-i18n="model.m2d">A small percentage of the item price, taken only after a successful sale.</p></article>
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg></div><h3 data-i18n="model.m3t">Promoted listings</h3><p data-i18n="model.m3d">Sellers can pay to show their items higher in search and on the home page.</p></article>
+      <article class="card card--hover reveal"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-badge"/></svg></div><h3 data-i18n="model.m4t">Verified seller features</h3><p data-i18n="model.m4d">A trust badge and extra tools for sellers with a verified ID and good ratings.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="section section--alt" id="roadmap" aria-labelledby="road-title">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow" data-i18n="road.eyebrow">Roadmap</span>
+      <h2 id="road-title" data-i18n="road.title">Start small in Kathmandu Valley, then grow</h2>
+    </div>
+    <ol class="road">
+      <li class="card road__item is-current reveal"><div class="road__top"><span class="road__phase" data-i18n="road.p1n">Phase 1</span><span class="badge badge--live" data-i18n="road.now">In progress</span></div><h3 data-i18n="road.p1">Marketplace foundation</h3><ul><li data-i18n="road.p1a">Website and brand</li><li data-i18n="road.p1b">Sign-up and listings</li><li data-i18n="road.p1c">Search, saved items and seller contact</li></ul></li>
+      <li class="card road__item reveal"><div class="road__top"><span class="road__phase" data-i18n="road.p2n">Phase 2</span><span class="badge badge--planned" data-i18n="road.next">Next</span></div><h3 data-i18n="road.p2">Delivery integration</h3><ul><li data-i18n="road.p2a">Courier booking and tracking</li><li data-i18n="road.p2b">Delivery price at checkout</li><li data-i18n="road.p2c">Cash on delivery</li></ul></li>
+      <li class="card road__item reveal"><div class="road__top"><span class="road__phase" data-i18n="road.p3n">Phase 3</span><span class="badge badge--considering" data-i18n="road.later">Later</span></div><h3 data-i18n="road.p3">Secure payments</h3><ul><li data-i18n="road.p3a">Digital wallet payments</li><li data-i18n="road.p3b">Buyer protection and held payments</li><li data-i18n="road.p3c">Seller payouts</li></ul></li>
+      <li class="card road__item reveal"><div class="road__top"><span class="road__phase" data-i18n="road.p4n">Phase 4</span><span class="badge badge--considering" data-i18n="road.later">Later</span></div><h3 data-i18n="road.p4">Expansion across Nepal</h3><ul><li data-i18n="road.p4a">More cities and categories</li><li data-i18n="road.p4b">Verified sellers and reviews</li><li data-i18n="road.p4c">Promoted listings</li></ul></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="contact">
+      <div class="reveal">
+        <span class="eyebrow" data-i18n="contact.eyebrow">Contact and partnerships</span>
+        <h2 id="contact-title" data-i18n="contact.title">Want to build this with us?</h2>
+        <p class="contact__lead" data-i18n="contact.lead">We are looking for early sellers, delivery and payment partners, investors and advisors who believe Nepal deserves its own trusted second-hand marketplace.</p>
+        <ul class="contact__who" role="list">
+          <li class="badge badge--on-dark" data-i18n="contact.w1">Sellers</li>
+          <li class="badge badge--on-dark" data-i18n="contact.w2">Partners</li>
+          <li class="badge badge--on-dark" data-i18n="contact.w3">Investors</li>
+          <li class="badge badge--on-dark" data-i18n="contact.w4">Advisors</li>
+        </ul>
+        <div class="contact__direct" data-render="contact-direct"></div>
+      </div>
+
+      <form class="form" id="contact-form" novalidate>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-name" data-i18n="form.name">Your name</label>
+            <input class="input" id="f-name" name="name" type="text" autocomplete="name" required maxlength="80">
+            <span class="field__error" data-i18n="form.errName">Please enter your name.</span>
+          </div>
+          <div class="field">
+            <label for="f-contact" data-i18n="form.contact">Email or phone</label>
+            <input class="input" id="f-contact" name="contact" type="text" autocomplete="email" inputmode="email" required maxlength="120">
+            <span class="field__error" data-i18n="form.errContact">Please enter a valid email or Nepali phone number.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-role" data-i18n="form.role">I am interested as</label>
+          <select class="select" id="f-role" name="role" required>
+            <option value="seller" data-i18n="form.roleSeller">A seller</option>
+            <option value="buyer" data-i18n="form.roleBuyer">A buyer</option>
+            <option value="partner" data-i18n="form.rolePartner">A delivery or payment partner</option>
+            <option value="investor" data-i18n="form.roleInvestor">An investor</option>
+            <option value="advisor" data-i18n="form.roleAdvisor">An advisor</option>
+            <option value="other" data-i18n="form.roleOther">Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-msg"><span data-i18n="form.msg">Message</span> <span class="optional" data-i18n="form.optional">(optional)</span></label>
+          <textarea class="textarea" id="f-msg" name="message" rows="4" maxlength="1500"></textarea>
+        </div>
+        <button class="btn btn--block" type="submit"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-send"/></svg><span data-i18n="form.submit">Send message</span></button>
+        <p class="form__hint" data-render="form-hint"></p>
+        <div class="form__result" id="form-result" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div data-component="footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/locales/en.js"></script>
+<script src="assets/js/locales/ne.js"></script>
+<script src="assets/vendor/supabase-2.119.2.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/data/products.js"></script>
+<script src="assets/js/home.js"></script>
+</body>
+</html>

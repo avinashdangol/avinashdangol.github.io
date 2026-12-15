@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Listing · Pheri Nepal</title>
+<meta name="claude:search" content="Single listing page on Pheri Nepal, a second-hand marketplace for Nepal. Shows the item's photo gallery, price in rupees, condition, size, city, seller name and description, with buttons to contact the seller, save or report it. Similar to a product page on a classifieds or resale app.">
+<meta name="description" content="A second-hand item for sale on Pheri Nepal.">
+
+<meta name="theme-color" content="#0B4A3A">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/sections.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+</head>
+<body data-page="listing">
+<div data-component="header"></div>
+
+<main id="main" class="app-main">
+  <section class="section section--tight">
+    <div class="container">
+      <a class="back-link" href="marketplace.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-left"/></svg><span data-i18n="ls.back">Back to marketplace</span></a>
+      <div id="listing" aria-live="polite"><div class="loading" data-i18n="common.loading">Loading…</div></div>
+    </div>
+  </section>
+
+  <dialog class="modal" id="report-modal" aria-labelledby="rp-title">
+    <form class="modal__body" id="report-form" method="dialog">
+      <h2 id="rp-title" data-i18n="rp.title">Report this listing</h2>
+      <p class="form__hint" data-i18n="rp.lead">Tell us what is wrong. The Pheri team checks every report.</p>
+      <div class="field">
+        <label for="rp-reason" data-i18n="rp.reason">Reason</label>
+        <select class="select" id="rp-reason" required></select>
+      </div>
+      <div class="field">
+        <label for="rp-details"><span data-i18n="rp.details">Details</span> <span class="optional" data-i18n="form.optional">(optional)</span></label>
+        <textarea class="textarea" id="rp-details" maxlength="400" rows="3"></textarea>
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--outline" type="button" data-close-dialog data-i18n="common.cancel">Cancel</button>
+        <button class="btn" type="submit" data-i18n="rp.send">Send report</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+
+<div data-component="footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/locales/en.js"></script>
+<script src="assets/js/locales/ne.js"></script>
+<script src="assets/vendor/supabase-2.119.2.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/listing.js"></script>
+</body>
+</html>

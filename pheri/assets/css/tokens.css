@@ -3,30 +3,32 @@
    Change brand values here only. Every component reads from these.
    ========================================================================== */
 :root {
-  /* Brand colours (exact values from the brand guide) */
-  --c-primary: #2E9A47;
-  --c-primary-dark: #0B4A3A;
-  --c-bg: #FBF9F3;
+  /* Brand colours, matched to the Pheri logo (dark teal #063A38, leaf green #4A9A3F).
+     --c-primary is the leaf green darkened slightly so white button text stays readable. */
+  --c-leaf: #4A9A3F;
+  --c-primary: #3A8433;
+  --c-primary-dark: #063A38;
+  --c-bg: #FAFAF6;
   --c-white: #FFFFFF;
-  --c-primary-light: #E6F4EC;
-  --c-bg-alt: #F1F4EC;
-  --c-text: #10261D;
-  --c-muted: #5F6F66;
-  --c-border: #E6E9DF;
+  --c-primary-light: #E9F3E5;
+  --c-bg-alt: #F1F5EE;
+  --c-text: #0B2422;
+  --c-muted: #56665F;
+  --c-border: #E2E8DF;
 
   /* Derived states (kept close to the brand palette) */
-  --c-primary-hover: #26843C;
+  --c-primary-hover: #2F6F29;
   --c-on-dark: #FFFFFF;
-  --c-on-dark-muted: #DFF2E6;
-  --c-accent-on-dark: #C6F0B0;
+  --c-on-dark-muted: #DDEFE0;
+  --c-accent-on-dark: #BFE8A8;
   --c-warn-bg: #FFF6DB;
   --c-warn-border: #EFD994;
   --c-warn-text: #6B5200;
   --c-error: #B3261E;
 
   /* Gradient for hero and promo areas */
-  --grad-brand: linear-gradient(125deg, #07463A 0%, #1D7A45 55%, #3D9F46 100%);
-  --grad-soft: linear-gradient(180deg, #F1F4EC 0%, #FBF9F3 100%);
+  --grad-brand: linear-gradient(125deg, #042E2C 0%, #0A4A40 52%, #3A8433 100%);
+  --grad-soft: linear-gradient(180deg, #F1F5EE 0%, #FAFAF6 100%);
 
   /* Typography */
   --font-en: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -78,9 +80,9 @@
   --r-pill: 999px;
 
   /* Shadows (green-tinted, soft) */
-  --sh-sm: 0 1px 2px rgba(11, 74, 58, 0.06), 0 2px 8px rgba(11, 74, 58, 0.05);
-  --sh-md: 0 10px 28px -14px rgba(11, 74, 58, 0.28);
-  --sh-lg: 0 24px 60px -24px rgba(11, 74, 58, 0.38);
+  --sh-sm: 0 1px 2px rgba(6, 58, 56, 0.06), 0 2px 8px rgba(6, 58, 56, 0.05);
+  --sh-md: 0 10px 28px -14px rgba(6, 58, 56, 0.28);
+  --sh-lg: 0 24px 60px -24px rgba(6, 58, 56, 0.38);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);

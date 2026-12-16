@@ -143,8 +143,8 @@
 
   function brandHtml(href) {
     return '<a class="brand" href="' + href + '" aria-label="' + esc(t("a11y.home")) + '">' +
-      '<img class="brand__mark" src="assets/img/logo.svg" alt="" width="42" height="42">' +
-      '<span class="brand__text"><span class="brand__ne" lang="ne">फेरि</span><span class="brand__en">Pheri Nepal</span></span></a>';
+      '<img class="brand__mark" src="assets/img/logo-96.png" srcset="assets/img/logo-96.png 1x, assets/img/logo-192.png 2x" alt="" width="52" height="52">' +
+      '<span class="brand__text"><span class="brand__name">Pheri</span><span class="brand__en">Nepal</span></span></a>';
   }
 
   function renderChrome() {

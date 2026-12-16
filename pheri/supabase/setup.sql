@@ -74,7 +74,7 @@ create table if not exists public.listings (
   seller_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
   title        text not null check (char_length(title) between 3 and 80),
   description  text not null default '' check (char_length(description) <= 2000),
-  category     text not null check (category in ('clothes','shoes','bags','accessories')),
+  category     text not null check (category in ('clothes','shoes','bags','accessories','electronics')),
   condition    text not null check (condition in ('new','likeNew','good','used')),
   price        integer not null check (price between 0 and 10000000),
   size         text not null default '' check (char_length(size) <= 20),

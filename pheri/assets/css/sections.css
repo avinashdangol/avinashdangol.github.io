@@ -82,7 +82,9 @@
 
 /* Categories -------------------------------------------------------------------- */
 .cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
-@media (min-width: 768px) { .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5); } }
+.cats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cats > :last-child:nth-child(odd) .cat__media { aspect-ratio: 8 / 3; }
+@media (min-width: 768px) { .cats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4); } .cats > :last-child:nth-child(odd) { grid-column: auto; } .cats > :last-child:nth-child(odd) .cat__media { aspect-ratio: 4 / 3; } }
 .cat {
   display: grid; text-align: left; padding: 0; overflow: hidden;
   background: var(--c-white); border: 1px solid var(--c-border); border-radius: var(--r-lg); box-shadow: var(--sh-sm);

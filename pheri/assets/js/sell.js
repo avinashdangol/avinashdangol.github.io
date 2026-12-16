@@ -37,6 +37,7 @@
         field("size", "input", { max: 20, value: v("size"), ph: t("sell.sizePh"), optional: true }) +
         field("brand", "input", { max: 40, value: v("brand"), optional: true }) +
       "</div>" +
+      '<label class="check"><input type="checkbox" id="f-negotiable"' + (v("negotiable") === false ? "" : " checked") + "><span><strong>" + esc(t("sell.negotiable")) + "</strong> " + esc(t("sell.negotiableHint")) + "</span></label>" +
       field("description", "textarea", { max: 2000, value: v("description"), ph: t("sell.descPh"), optional: true }) +
       '<fieldset class="field contact-fields"><legend>' + esc(t("sell.contactTitle")) + "</legend>" +
         '<p class="form__hint">' + esc(t("sell.contactHint")) + "</p>" +
@@ -157,7 +158,8 @@
     var data = {
       title: $("#f-title").value.trim(), category: $("#f-category").value, condition: $("#f-condition").value,
       price: Number($("#f-price").value), city: $("#f-city").value, size: $("#f-size").value.trim(),
-      brand: $("#f-brand").value.trim(), description: $("#f-description").value.trim()
+      brand: $("#f-brand").value.trim(), description: $("#f-description").value.trim(),
+      negotiable: $("#f-negotiable").checked
     };
     var phone = $("#f-phone").value.trim(), whatsapp = $("#f-whatsapp").checked;
     var listingId;

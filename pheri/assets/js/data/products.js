@@ -5,7 +5,8 @@ window.PHERI_CATEGORIES = [
   { id: "clothes",     img: "assets/img/products/denim-jacket.svg" },
   { id: "shoes",       img: "assets/img/products/white-sneakers.svg" },
   { id: "bags",        img: "assets/img/products/leather-bag.svg" },
-  { id: "accessories", img: "assets/img/products/casual-watch.svg" }
+  { id: "accessories", img: "assets/img/products/casual-watch.svg" },
+  { id: "electronics", img: "assets/img/products/electronics.svg" }
 ];
 
 window.PHERI_PRODUCTS = [

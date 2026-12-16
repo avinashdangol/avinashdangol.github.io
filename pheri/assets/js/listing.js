@@ -15,20 +15,59 @@
     return d;
   }
 
+  function negotiateHtml() {
+    var neg = item.negotiable !== false;
+    var sugg = neg ? C.offerSuggestions(item.price) : [];
+    var html = '<div class="nego card">' +
+      '<div class="nego__head"><strong>' + C.icon("chat", "icon--sm") + esc(t("ls.chatTitle")) + "</strong>" +
+        '<span class="badge ' + (neg ? "badge--live" : "badge--considering") + '">' + esc(t(neg ? "ls.negotiable" : "ls.fixedPrice")) + "</span></div>";
+    if (!C.auth.user) {
+      return html + '<a class="btn btn--block" href="' + nextUrl() + '">' + C.icon("chat", "icon--sm") + esc(t("ls.signinChat")) + "</a>" +
+        (sugg.length ? '<p class="form__hint">' + esc(t("ls.fairRange", { low: C.priceText(sugg[sugg.length - 1]), high: C.priceText(sugg[0]) })) + "</p>" : "") +
+        '<p class="form__hint">' + esc(t("ls.signinWhy")) + "</p></div>";
+    }
+    html += '<button class="btn btn--block" type="button" data-chat>' + C.icon("chat", "icon--sm") + esc(t("ls.chatSeller")) + "</button>";
+    if (sugg.length) {
+      html += '<p class="nego__hint">' + esc(t("ls.offerHint", { low: C.priceText(sugg[sugg.length - 1]), high: C.priceText(sugg[0]) })) + "</p>" +
+        '<div class="offer-chips">' + sugg.map(function (v) {
+          var pct = Math.round((1 - v / item.price) * 100);
+          return '<button class="offer-chip" type="button" data-quick-offer="' + v + '">' + esc(C.priceText(v)) + "<small>" + esc(t("msg.pctOff", { n: i18n.num(pct) })) + "</small></button>";
+        }).join("") + "</div>" +
+        '<form class="offer-custom" id="ls-offer-form"><label class="sr-only" for="ls-offer">' + esc(t("msg.yourOffer")) + '</label><span class="offer-custom__rs">' + esc(t("msg.rs")) + '</span>' +
+        '<input class="input" id="ls-offer" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="' + esc(t("msg.yourOffer")) + '" required>' +
+        '<button class="btn btn--sm btn--outline" type="submit">' + esc(t("msg.sendOffer")) + "</button></form>";
+    }
+    return html + "</div>";
+  }
+
   function contactHtml() {
     if (item.status === "sold") return '<div class="notice">' + C.icon("info", "icon--sm") + "<p>" + esc(t("ls.soldNote")) + "</p></div>";
     if (isOwner()) return "";
-    if (!C.auth.user) return '<a class="btn btn--block" href="' + nextUrl() + '">' + C.icon("phone", "icon--sm") + esc(t("ls.signinContact")) + "</a>" +
-      '<p class="form__hint">' + esc(t("ls.signinWhy")) + "</p>";
-    if (contactState === "idle") return '<button class="btn btn--block" type="button" id="show-contact">' + C.icon("phone", "icon--sm") + esc(t("ls.showContact")) + "</button>";
-    if (contactState === "loading") return '<button class="btn btn--block" type="button" disabled>' + esc(t("common.loading")) + "</button>";
-    if (!contact || !contact.phone) return '<div class="notice">' + C.icon("info", "icon--sm") + "<p>" + esc(t("ls.noPhone")) + "</p></div>";
-    var msg = encodeURIComponent(t("ls.waMsg", { title: item.title }));
-    return '<div class="contact-box"><span class="contact-box__label">' + esc(t("ls.sellerPhone")) + '</span><a class="contact-box__phone" href="tel:+' + esc(waNumber(contact.phone)) + '">' + esc(contact.phone) + "</a>" +
-      '<div class="btn-row">' +
-        '<a class="btn" href="tel:+' + esc(waNumber(contact.phone)) + '">' + C.icon("phone", "icon--sm") + esc(t("ls.call")) + "</a>" +
-        (contact.whatsapp ? '<a class="btn btn--outline" href="https://wa.me/' + esc(waNumber(contact.phone)) + "?text=" + msg + '" target="_blank" rel="noopener noreferrer">' + C.icon("chat", "icon--sm") + "WhatsApp</a>" : "") +
-      "</div></div>";
+    if (item.status !== "active") return "";
+    if (!C.auth.user) return negotiateHtml();
+    var phone;
+    if (contactState === "idle") phone = '<button class="btn btn--block btn--outline" type="button" id="show-contact">' + C.icon("phone", "icon--sm") + esc(t("ls.showContact")) + "</button>";
+    else if (contactState === "loading") phone = '<button class="btn btn--block btn--outline" type="button" disabled>' + esc(t("common.loading")) + "</button>";
+    else if (!contact || !contact.phone) phone = '<div class="notice">' + C.icon("info", "icon--sm") + "<p>" + esc(t("ls.noPhone")) + "</p></div>";
+    else {
+      var msg = encodeURIComponent(t("ls.waMsg", { title: item.title }));
+      phone = '<div class="contact-box"><span class="contact-box__label">' + esc(t("ls.sellerPhone")) + '</span><a class="contact-box__phone" href="tel:+' + esc(waNumber(contact.phone)) + '">' + esc(contact.phone) + "</a>" +
+        '<div class="btn-row">' +
+          '<a class="btn btn--outline" href="tel:+' + esc(waNumber(contact.phone)) + '">' + C.icon("phone", "icon--sm") + esc(t("ls.call")) + "</a>" +
+          (contact.whatsapp ? '<a class="btn btn--outline" href="https://wa.me/' + esc(waNumber(contact.phone)) + "?text=" + msg + '" target="_blank" rel="noopener noreferrer">' + C.icon("chat", "icon--sm") + "WhatsApp</a>" : "") +
+        "</div></div>";
+    }
+    return negotiateHtml() + phone;
+  }
+
+  function goChat(first, btn) {
+    if (btn) btn.disabled = true;
+    C.startChat(item.id, first).then(function (cid) {
+      location.href = "messages.html?c=" + encodeURIComponent(cid);
+    }).catch(function (err) {
+      if (btn) btn.disabled = false;
+      C.toast(C.errorText(err), true);
+    });
   }
 
   function isOwner() { return C.auth.user && item && C.auth.user.id === item.seller_id; }
@@ -123,6 +162,17 @@
       deleteListing(item).then(function (ok) { if (ok) { C.toast(t("acc.deleted")); setTimeout(function () { location.href = "account.html"; }, 700); } });
     }
     if (e.target.closest("#report")) openReport();
+    var ch = e.target.closest("[data-chat]");
+    if (ch) goChat(null, ch);
+    var qo = e.target.closest("[data-quick-offer]");
+    if (qo) goChat({ offer_amount: Number(qo.getAttribute("data-quick-offer")) }, qo);
+  });
+  root.addEventListener("submit", function (e) {
+    if (e.target.id !== "ls-offer-form") return;
+    e.preventDefault();
+    var v = Math.round(Number($("#ls-offer").value));
+    if (!v || v < 1) { $("#ls-offer").focus(); return; }
+    goChat({ offer_amount: v }, e.target.querySelector("button"));
   });
 
   /* Two-step delete without browser dialogs */

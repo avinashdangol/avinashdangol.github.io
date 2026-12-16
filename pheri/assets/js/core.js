@@ -34,7 +34,7 @@
   }
   function icon(id, cls) { return '<svg class="icon' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
 
-  var CATEGORIES = ["clothes", "shoes", "bags", "accessories"];
+  var CATEGORIES = ["clothes", "shoes", "bags", "accessories", "electronics"];
   var CONDITIONS = ["new", "likeNew", "good", "used"];
   var CITIES = ["kathmandu", "lalitpur", "bhaktapur", "pokhara", "chitwan", "biratnagar", "butwal", "dharan", "birgunj", "hetauda", "nepalgunj", "dhangadhi", "janakpur", "itahari", "other"];
 
@@ -56,7 +56,7 @@
   var auth = { user: null, isAdmin: false, ready: false };
   var authListeners = [];
   function onAuth(fn) { authListeners.push(fn); if (auth.ready) fn(auth); }
-  function emitAuth() { auth.ready = true; renderHeaderAccount(); authListeners.forEach(function (fn) { fn(auth); }); }
+  function emitAuth() { auth.ready = true; renderHeaderAccount(); watchUnread(); authListeners.forEach(function (fn) { fn(auth); }); }
 
   function loadAdmin() {
     if (!sb || !auth.user) { auth.isAdmin = false; return Promise.resolve(); }
@@ -127,6 +127,7 @@
     '<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>' +
     '<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>' +
     '<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></symbol>' +
+    '<symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 11V8.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L4 15.5a1.6 1.6 0 0 1 2.4-2.1L7 14"/></symbol>' +
     '<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>' +
     '</svg>';
 
@@ -228,8 +229,11 @@
     if (!slot) return;
     if (!live) { slot.innerHTML = ""; if (dslot) dslot.innerHTML = ""; return; }
     if (auth.user) {
-      slot.innerHTML = '<a class="icon-btn account-btn" href="account.html" aria-label="' + esc(t("nav.account")) + '"' + (page === "account" ? ' aria-current="page"' : "") + '>' + icon("user") + '</a>';
-      if (dslot) dslot.innerHTML = '<a class="drawer__link" href="account.html"><span>' + esc(t("nav.account")) + '</span>' + icon("user", "icon--sm") + '</a>' +
+      slot.innerHTML = (auth.isAdmin ? '<a class="icon-btn admin-btn" href="admin.html" aria-label="' + esc(t("nav.admin")) + '" title="' + esc(t("nav.admin")) + '"' + (page === "admin" ? ' aria-current="page"' : "") + '>' + icon("shield") + '</a>' : "") +
+        '<a class="icon-btn msg-btn" href="messages.html" data-msg-link aria-label="' + esc(t("nav.messages")) + '"' + (page === "messages" ? ' aria-current="page"' : "") + '>' + icon("chat") + '<span class="msg-btn__badge" data-unread hidden></span></a>' +
+        '<a class="icon-btn account-btn" href="account.html" aria-label="' + esc(t("nav.account")) + '"' + (page === "account" ? ' aria-current="page"' : "") + '>' + icon("user") + '</a>';
+      if (dslot) dslot.innerHTML = '<a class="drawer__link" href="messages.html"><span>' + esc(t("nav.messages")) + ' <span class="msg-btn__badge msg-btn__badge--inline" data-unread hidden></span></span>' + icon("chat", "icon--sm") + '</a>' +
+        '<a class="drawer__link" href="account.html"><span>' + esc(t("nav.account")) + '</span>' + icon("user", "icon--sm") + '</a>' +
         (auth.isAdmin ? '<a class="drawer__link" href="admin.html"><span>' + esc(t("nav.admin")) + '</span>' + icon("shield", "icon--sm") + '</a>' : "");
     } else {
       slot.innerHTML = '<a class="btn btn--sm btn--outline signin-btn" href="account.html">' + esc(t("nav.signin")) + '</a>';
@@ -353,6 +357,55 @@
     '</article>';
   }
 
+  /* ---------- Negotiation helpers ---------- */
+  /* Suggested offers: about 5%, 10% and 15% below the asking price, rounded to
+     a friendly number (Rs. 1,000 -> 950 / 900 / 850). */
+  function offerSuggestions(price) {
+    price = Number(price) || 0;
+    if (price < 100) return [];
+    var step = price >= 20000 ? 500 : price >= 5000 ? 100 : price >= 1000 ? 50 : 10;
+    var out = [];
+    [0.05, 0.10, 0.15].forEach(function (d) {
+      var v = Math.round(price * (1 - d) / step) * step;
+      if (v > 0 && v < price && out.indexOf(v) === -1) out.push(v);
+    });
+    return out;
+  }
+  /* Open (or create) the buyer's chat for a listing; optionally send a first message/offer. */
+  function startChat(listingId, first) {
+    var uid = auth.user.id;
+    return sb.from("conversations").select("id").eq("listing_id", listingId).eq("buyer_id", uid).maybeSingle()
+      .then(function (r) {
+        if (r.data) return r.data.id;
+        return sb.from("conversations").insert({ listing_id: listingId }).select("id").single().then(function (r2) { if (r2.error) throw r2.error; return r2.data.id; });
+      })
+      .then(function (cid) {
+        if (!first) return cid;
+        return sb.from("messages").insert(Object.assign({ conversation_id: cid }, first)).then(function (r3) { if (r3.error) throw r3.error; return cid; });
+      });
+  }
+
+  /* ---------- Unread messages badge ---------- */
+  var unread = 0, unreadTimer = null, unreadChannel = null;
+  function refreshUnread() {
+    if (!sb || !auth.user) { unread = 0; paintUnread(); return; }
+    sb.rpc("unread_count").then(function (r) { if (!r.error) { unread = r.data || 0; paintUnread(); } });
+  }
+  function paintUnread() {
+    $$("[data-unread]").forEach(function (el) { el.textContent = unread ? (unread > 9 ? "9+" : i18n.num(unread)) : ""; el.hidden = !unread; });
+    $$("[data-msg-link]").forEach(function (a) { a.setAttribute("aria-label", t("nav.messages") + (unread ? " (" + t("msg.unreadN", { n: unread }) + ")" : "")); });
+  }
+  function watchUnread() {
+    clearInterval(unreadTimer);
+    if (unreadChannel) { sb.removeChannel(unreadChannel); unreadChannel = null; }
+    if (!sb || !auth.user) return;
+    refreshUnread();
+    unreadTimer = setInterval(refreshUnread, 30000);
+    unreadChannel = sb.channel("unread-" + auth.user.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "conversations" }, refreshUnread)
+      .subscribe();
+  }
+
   /* ---------- Options for selects ---------- */
   function optionsHtml(values, prefix, selected, placeholderKey) {
     return (placeholderKey ? '<option value="">' + esc(t(placeholderKey)) + '</option>' : "") +
@@ -368,7 +421,8 @@
     live: live, sb: sb, auth: auth, onAuth: onAuth, errorText: errorText, photoUrl: photoUrl,
     CATEGORIES: CATEGORIES, CONDITIONS: CONDITIONS, CITIES: CITIES, cityLabel: cityLabel, priceText: priceText, dateText: dateText,
     listingCard: listingCard, optionsHtml: optionsHtml, syncFavButtons: syncFavButtons, isFav: isFav, observeReveal: observeReveal,
-    page: page, isHome: isHome, ready: ready
+    page: page, isHome: isHome, ready: ready,
+    offerSuggestions: offerSuggestions, startChat: startChat, refreshUnread: refreshUnread
   };
   window.Pheri.ready = ready;
 
@@ -388,6 +442,7 @@
       if (footer) { footer.insertAdjacentHTML("beforebegin", '<div data-component="footer"></div>'); footer.remove(); }
       renderChrome();
       renderHeaderAccount();
+      paintUnread();
       window.scrollTo(0, y);
     });
 

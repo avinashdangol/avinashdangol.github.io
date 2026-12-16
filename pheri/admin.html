@@ -12,11 +12,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/tokens.css?v=20261216a">
-<link rel="stylesheet" href="assets/css/base.css?v=20261216a">
-<link rel="stylesheet" href="assets/css/components.css?v=20261216a">
-<link rel="stylesheet" href="assets/css/sections.css?v=20261216a">
-<link rel="stylesheet" href="assets/css/app.css?v=20261216a">
+<link rel="stylesheet" href="assets/css/tokens.css?v=20261216b">
+<link rel="stylesheet" href="assets/css/base.css?v=20261216b">
+<link rel="stylesheet" href="assets/css/components.css?v=20261216b">
+<link rel="stylesheet" href="assets/css/sections.css?v=20261216b">
+<link rel="stylesheet" href="assets/css/app.css?v=20261216b">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body data-page="admin">
@@ -28,14 +28,103 @@
   </section>
 </main>
 
+<template id="plan-tpl">
+<div class="plan">
+<!-- ============ BUYER PROTECTION ============ -->
+<section class="section" id="protection" aria-labelledby="protect-title">
+  <div class="container">
+    <div class="section__head">
+      <div class="protect__head"><span class="eyebrow" data-i18n="protect.eyebrow">Buyer protection</span><span class="badge badge--planned" data-i18n="common.plannedFeature">Planned feature</span></div>
+      <h2 id="protect-title" data-i18n="protect.title">The money is held until the buyer is happy</h2>
+      <p class="section__lead" data-i18n="protect.lead">This is what will make Pheri different from a Facebook group. Neither side has to trust a stranger, because the payment is held safely during delivery.</p>
+    </div>
+    <ol class="flow">
+      <li ><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></div><div><span class="flow__n" data-i18n="protect.step1n">Step 1</span><h3 data-i18n="protect.p1">Buyer makes a payment</h3><p data-i18n="protect.p1d">Item price, delivery and a small protection fee.</p></div></li>
+      <li ><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div><div><span class="flow__n" data-i18n="protect.step2n">Step 2</span><h3 data-i18n="protect.p2">Payment is secured</h3><p data-i18n="protect.p2d">The seller sees that the payment is held safely.</p></div></li>
+      <li ><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></div><div><span class="flow__n" data-i18n="protect.step3n">Step 3</span><h3 data-i18n="protect.p3">Seller sends the product</h3><p data-i18n="protect.p3d">Pickup from the seller, tracking, delivery to the buyer.</p></div></li>
+      <li ><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></div><div><span class="flow__n" data-i18n="protect.step4n">Step 4</span><h3 data-i18n="protect.p4">Buyer receives and checks it</h3><p data-i18n="protect.p4d">A short window to confirm, or report a problem with photos.</p></div></li>
+      <li ><div class="flow__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div><div><span class="flow__n" data-i18n="protect.step5n">Step 5</span><h3 data-i18n="protect.p5">Seller receives payment</h3><p data-i18n="protect.p5d">Paid according to the agreed process. If there is a problem, the buyer is refunded.</p></div></li>
+    </ol>
+    <div class="notice protect__foot"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><p data-i18n="protect.note">Buyer protection is not live yet. It will launch together with secure payments (roadmap phase 3). Until then, no payments are processed on this website.</p></div>
+  </div>
+</section>
+
+<!-- ============ DELIVERY & PAYMENT ============ -->
+<section class="section section--alt" id="partners" aria-labelledby="partners-title">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow" data-i18n="partners.eyebrow">Delivery and payment</span>
+      <h2 id="partners-title" data-i18n="partners.title">Built on services Nepali people already use</h2>
+      <p class="section__lead" data-i18n="partners.lead">We plan to connect Pheri with familiar Nepali payment wallets and delivery companies.</p>
+    </div>
+    <div class="partners">
+      <article class="card partners__box">
+        <h3><span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span><span data-i18n="partners.pay">Payment options</span></h3>
+        <ul class="plist">
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">eS</span>eSewa</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Kh</span>Khalti</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Fp</span>Fonepay</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">cI</span>ConnectIPS</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+        </ul>
+      </article>
+      <article class="card partners__box">
+        <h3><span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span data-i18n="partners.del">Delivery options</span></h3>
+        <ul class="plist">
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Pa</span>Pathao</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">NCM</span>Nepal Can Move</span><span class="badge badge--planned" data-i18n="common.planned">Planned</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">Up</span>Upaya</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+          <li><span class="plist__name"><span class="plist__logo" aria-hidden="true">PnD</span>Pick n Drop</span><span class="badge badge--considering" data-i18n="common.considering">Under consideration</span></li>
+        </ul>
+      </article>
+    </div>
+    <div class="notice partners__note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><p data-i18n="partners.note">Honest status: these are planned or possible integrations, not signed partnerships. Names are shown only to explain the plan and do not mean these companies endorse or work with Pheri.</p></div>
+  </div>
+</section>
+
+<!-- ============ BUSINESS MODEL ============ -->
+<section class="section" id="model" aria-labelledby="model-title">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow" data-i18n="model.eyebrow">Business model</span>
+      <h2 id="model-title" data-i18n="model.title">How Pheri will earn money</h2>
+      <p class="section__lead" data-i18n="model.lead">Listing will be free. Pheri earns only when a sale happens or when sellers choose extra services. Exact fees will be decided after market testing.</p>
+    </div>
+    <div class="grid grid--4">
+      <article class="card card--hover"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div><h3 data-i18n="model.m1t">Buyer protection fee</h3><p data-i18n="model.m1d">A small fee on each order that pays for safe payment holding, support and refunds.</p></article>
+      <article class="card card--hover"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-percent"/></svg></div><h3 data-i18n="model.m2t">Seller commission</h3><p data-i18n="model.m2d">A small percentage of the item price, taken only after a successful sale.</p></article>
+      <article class="card card--hover"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg></div><h3 data-i18n="model.m3t">Promoted listings</h3><p data-i18n="model.m3d">Sellers can pay to show their items higher in search and on the home page.</p></article>
+      <article class="card card--hover"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-badge"/></svg></div><h3 data-i18n="model.m4t">Verified seller features</h3><p data-i18n="model.m4d">A trust badge and extra tools for sellers with a verified ID and good ratings.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="section section--alt" id="roadmap" aria-labelledby="road-title">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow" data-i18n="road.eyebrow">Roadmap</span>
+      <h2 id="road-title" data-i18n="road.title">Start small in Kathmandu Valley, then grow</h2>
+    </div>
+    <ol class="road">
+      <li class="card road__item is-current"><div class="road__top"><span class="road__phase" data-i18n="road.p1n">Phase 1</span><span class="badge badge--live" data-i18n="road.now">In progress</span></div><h3 data-i18n="road.p1">Marketplace foundation</h3><ul><li data-i18n="road.p1a">Website and brand</li><li data-i18n="road.p1b">Sign-up and listings</li><li data-i18n="road.p1c">Search, saved items and seller contact</li></ul></li>
+      <li class="card road__item"><div class="road__top"><span class="road__phase" data-i18n="road.p2n">Phase 2</span><span class="badge badge--planned" data-i18n="road.next">Next</span></div><h3 data-i18n="road.p2">Delivery integration</h3><ul><li data-i18n="road.p2a">Courier booking and tracking</li><li data-i18n="road.p2b">Delivery price at checkout</li><li data-i18n="road.p2c">Cash on delivery</li></ul></li>
+      <li class="card road__item"><div class="road__top"><span class="road__phase" data-i18n="road.p3n">Phase 3</span><span class="badge badge--considering" data-i18n="road.later">Later</span></div><h3 data-i18n="road.p3">Secure payments</h3><ul><li data-i18n="road.p3a">Digital wallet payments</li><li data-i18n="road.p3b">Buyer protection and held payments</li><li data-i18n="road.p3c">Seller payouts</li></ul></li>
+      <li class="card road__item"><div class="road__top"><span class="road__phase" data-i18n="road.p4n">Phase 4</span><span class="badge badge--considering" data-i18n="road.later">Later</span></div><h3 data-i18n="road.p4">Expansion across Nepal</h3><ul><li data-i18n="road.p4a">More cities and categories</li><li data-i18n="road.p4b">Verified sellers and reviews</li><li data-i18n="road.p4c">Promoted listings</li></ul></li>
+    </ol>
+  </div>
+</section>
+
+</div>
+</template>
+
 <div data-component="footer"></div>
 
-<script src="assets/js/config.js?v=20261216a"></script>
-<script src="assets/js/locales/en.js?v=20261216a"></script>
-<script src="assets/js/locales/ne.js?v=20261216a"></script>
-<script src="assets/vendor/supabase-2.119.2.js?v=20261216a"></script>
-<script src="assets/js/i18n.js?v=20261216a"></script>
-<script src="assets/js/core.js?v=20261216a"></script>
-<script src="assets/js/admin.js?v=20261216a"></script>
+<script src="assets/js/config.js?v=20261216b"></script>
+<script src="assets/js/locales/en.js?v=20261216b"></script>
+<script src="assets/js/locales/ne.js?v=20261216b"></script>
+<script src="assets/vendor/supabase-2.119.2.js?v=20261216b"></script>
+<script src="assets/js/i18n.js?v=20261216b"></script>
+<script src="assets/js/core.js?v=20261216b"></script>
+<script src="assets/js/admin.js?v=20261216b"></script>
 </body>
 </html>

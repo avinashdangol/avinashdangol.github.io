@@ -4,7 +4,7 @@
 window.PHERI_LOCALES = window.PHERI_LOCALES || {};
 window.PHERI_LOCALES.en = {
   "meta.title": "Pheri Nepal: Buy, sell, reuse",
-  "meta.description": "Pheri Nepal (फेरि) is Nepal's own second-hand marketplace for clothes, shoes, bags, accessories and electronics. Buy, sell, reuse, with planned buyer protection and delivery across Nepal.",
+  "meta.description": "Pheri Nepal (फेरि) is Nepal's own second-hand marketplace for clothes, shoes, bags, accessories and electronics. Buy, sell, reuse.",
   "nav.langLabel": "नेपाली",
   "a11y.switchLang": "Switch language to Nepali",
 
@@ -95,7 +95,7 @@ window.PHERI_LOCALES.en = {
   "footer.terms": "Terms and Conditions",
   "footer.follow": "Follow us",
   "footer.rights": "All rights reserved.",
-  "footer.disclaimer": "Pheri Nepal is in early access. Buyer protection, payments and delivery are planned and not yet live.",
+  "footer.disclaimer": "Pheri Nepal is in early access. Buyers and sellers arrange payment and pickup directly; Pheri does not handle money.",
   "footer.credit": "Idea and concept by",
   "common.loading": "Loading…",
   "common.cancel": "Cancel",
@@ -286,6 +286,8 @@ window.PHERI_LOCALES.en = {
   "adm.dismiss": "Dismiss",
   "adm.hidden": "Listing hidden",
   "adm.restored": "Listing restored",
+  "adm.tab.plan": "Business plan",
+  "adm.planNote": "Only admins see this page. It was moved here from the public homepage.",
 
   /* Chat and offers */
   "cat.electronics": "Electronics",

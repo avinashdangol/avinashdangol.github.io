@@ -259,3 +259,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 [data-slot="account"] { display: inline-flex; align-items: center; gap: var(--sp-2); flex-wrap: nowrap; }
 @media (max-width: 399px) { [data-slot="account"] .account-btn { display: none; } }
+
+/* Admin: business plan tab (moved from the homepage) */
+.plan .section { padding-block: var(--sp-8); background: none; }
+.plan .container { padding-inline: 0; }

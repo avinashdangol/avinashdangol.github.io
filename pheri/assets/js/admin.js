@@ -12,11 +12,16 @@
     if (!C.auth.user) { root.innerHTML = '<div class="card gate"><h1 class="page-title">' + esc(t("nav.admin")) + '</h1><a class="btn" href="account.html?next=admin.html">' + esc(t("nav.signin")) + "</a></div>"; return; }
     if (!C.auth.isAdmin) { root.innerHTML = '<div class="card gate"><h1 class="page-title">' + esc(t("adm.noAccess")) + "</h1><p>" + esc(t("adm.noAccessBody")) + "</p></div>"; return; }
     root.innerHTML = '<h1 class="page-title">' + esc(t("nav.admin")) + "</h1>" +
-      '<div class="tabs" role="tablist">' + ["reports", "listings", "messages"].map(function (k) { return '<button type="button" role="tab" aria-selected="' + (tab === k) + '" data-tab="' + k + '">' + esc(t("adm.tab." + k)) + "</button>"; }).join("") + "</div>" +
+      '<div class="tabs" role="tablist">' + ["reports", "listings", "messages", "plan"].map(function (k) { return '<button type="button" role="tab" aria-selected="' + (tab === k) + '" data-tab="' + k + '">' + esc(t("adm.tab." + k)) + "</button>"; }).join("") + "</div>" +
       '<div id="panel" role="tabpanel">' + panel() + "</div>";
+    if (tab === "plan") i18n.apply($("#panel"));
   }
 
   function panel() {
+    if (tab === "plan") {
+      var tpl = $("#plan-tpl");
+      return '<div class="notice">' + C.icon("lock", "icon--sm") + "<p>" + esc(t("adm.planNote")) + "</p></div>" + (tpl ? tpl.innerHTML : "");
+    }
     var list = data[tab];
     if (list === null) return '<div class="loading">' + esc(t("common.loading")) + "</div>";
     if (!list.length) return '<div class="market__empty">' + esc(t("adm.empty")) + "</div>";
@@ -45,7 +50,7 @@
     C.sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(100)
       .then(function (r) { data.messages = r.data || []; refresh(); });
   }
-  function refresh() { var p = $("#panel"); if (p) p.innerHTML = panel(); }
+  function refresh() { if (tab === "plan") return; var p = $("#panel"); if (p) p.innerHTML = panel(); }
 
   function setStatus(id, status) {
     return C.sb.from("listings").update({ status: status }).eq("id", id).then(function (r) {

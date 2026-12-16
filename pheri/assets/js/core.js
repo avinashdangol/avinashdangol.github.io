@@ -137,7 +137,6 @@
     { href: link("#home"), key: "nav.home", id: "home" },
     { href: "marketplace.html", key: "nav.marketplace", id: "marketplace" },
     { href: link("#how"), key: "nav.how", id: "how" },
-    { href: link("#protection"), key: "nav.protection", id: "protection" },
     { href: link("#about"), key: "nav.about", id: "about" },
     { href: link("#contact"), key: "nav.contact", id: "contact" }
   ];
@@ -197,7 +196,6 @@
               '<li><a href="marketplace.html">' + esc(t("nav.marketplace")) + '</a></li>' +
               '<li><a href="sell.html">' + esc(t("cta.startSelling")) + '</a></li>' +
               '<li><a href="' + link("#how") + '">' + esc(t("nav.how")) + '</a></li>' +
-              '<li><a href="' + link("#protection") + '">' + esc(t("nav.protection")) + '</a></li>' +
             '</ul></nav>' +
             '<nav aria-labelledby="f-company"><h2 id="f-company">' + esc(t("footer.company")) + '</h2><ul class="footer__links">' +
               '<li><a href="' + link("#about") + '">' + esc(t("footer.about")) + '</a></li>' +

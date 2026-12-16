@@ -7,7 +7,7 @@
   var CONFIG = window.PHERI_CONFIG || {};
   var view = C.param("mode") === "signup" ? "signup" : "signin";
   var tab = (location.hash || "").replace("#", "") || "listings";
-  var profile = null, mine = null, saved = null;
+  var profile = null, mine = null, saved = null, orders = null;
 
   function safeNext() {
     var n = C.param("next") || "";
@@ -89,7 +89,7 @@
   }
 
   /* ---------- Signed in ---------- */
-  var TABS = ["listings", "saved", "profile"];
+  var TABS = ["listings", "orders", "saved", "profile"];
   function dashHtml() {
     var name = (profile && profile.display_name) || (C.auth.user.email || "").split("@")[0];
     return '<div class="page-head"><div><h1 class="page-title">' + esc(t("acc.hello", { name: name })) + '</h1><p class="section__lead">' + esc(C.auth.user.email) + "</p></div>" +
@@ -102,6 +102,7 @@
 
   function panelHtml() {
     if (tab === "profile") return profileHtml();
+    if (tab === "orders") return window.Pheri.orders.listHtml(orders, false);
     var list = tab === "listings" ? mine : saved;
     if (list === null) return '<div class="loading">' + esc(t("common.loading")) + "</div>";
     if (!list.length) return '<div class="market__empty"><p>' + esc(t(tab === "listings" ? "acc.noListings" : "acc.noSaved")) + '</p><a class="btn" href="' + (tab === "listings" ? "sell.html" : "marketplace.html") + '">' + esc(t(tab === "listings" ? "cta.startSelling" : "cta.explore")) + "</a></div>";
@@ -136,6 +137,10 @@
     C.sb.from("favourites").select("created_at, listing:listings(id,title,price,condition,city,images,status)").order("created_at", { ascending: false })
       .then(function (r) { saved = (r.data || []).map(function (f) { return f.listing; }).filter(Boolean); if (tab === "saved") renderPanel(); });
   }
+  function loadOrders() {
+    window.Pheri.orders.load().then(function (list) { orders = list; if (tab === "orders") renderPanel(); });
+  }
+  window.Pheri.orders.bind(root, loadOrders);
   function renderPanel() { var p = $("#panel"); if (p) { p.innerHTML = panelHtml(); p.setAttribute("aria-labelledby", "tab-" + tab); C.syncFavButtons(); } }
 
   /* ---------- Render ---------- */
@@ -158,7 +163,7 @@
       try { history.replaceState(null, "", location.pathname + location.search + "#" + tab); } catch (err) { /* ignore */ }
       renderPanel(); return;
     }
-    if (e.target.closest("#signout")) { C.sb.auth.signOut().then(function () { C.toast(t("acc.signedOut")); mine = saved = profile = null; render(); }); return; }
+    if (e.target.closest("#signout")) { C.sb.auth.signOut().then(function () { C.toast(t("acc.signedOut")); mine = saved = profile = orders = null; render(); }); return; }
     if (e.target.closest("#change-pass")) {
       C.sb.auth.resetPasswordForEmail(C.auth.user.email, { redirectTo: redirectUrl() }).then(function (r) { C.toast(r.error ? C.errorText(r.error) : t("acc.resetSent"), !!r.error); });
       return;
@@ -218,7 +223,7 @@
     var next = safeNext();
     if (next && C.auth.lastEvent === "SIGNED_IN") { location.href = next; return; }
     if (TABS.indexOf(tab) === -1) tab = "listings";
-    C.sb.rpc("my_profile").then(function (r) { profile = r.data && r.data[0] ? r.data[0] : null; render(); loadMine(); loadSaved(); });
+    C.sb.rpc("my_profile").then(function (r) { profile = r.data && r.data[0] ? r.data[0] : null; render(); loadMine(); loadSaved(); loadOrders(); });
   }
 
   C.ready(function () {

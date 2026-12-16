@@ -4,15 +4,15 @@
   var C = window.Pheri.core, i18n = window.Pheri.i18n, t = i18n.t;
   var $ = C.$, esc = C.esc;
   var root = $("#admin-root");
-  var tab = "reports";
-  var data = { reports: null, listings: null, messages: null };
+  var tab = "orders";
+  var data = { reports: null, listings: null, messages: null, orders: null };
 
   function render() {
     if (!C.live) { root.innerHTML = '<div class="market__empty">' + esc(t("live.notConnected")) + "</div>"; return; }
     if (!C.auth.user) { root.innerHTML = '<div class="card gate"><h1 class="page-title">' + esc(t("nav.admin")) + '</h1><a class="btn" href="account.html?next=admin.html">' + esc(t("nav.signin")) + "</a></div>"; return; }
     if (!C.auth.isAdmin) { root.innerHTML = '<div class="card gate"><h1 class="page-title">' + esc(t("adm.noAccess")) + "</h1><p>" + esc(t("adm.noAccessBody")) + "</p></div>"; return; }
     root.innerHTML = '<h1 class="page-title">' + esc(t("nav.admin")) + "</h1>" +
-      '<div class="tabs" role="tablist">' + ["reports", "listings", "messages", "plan"].map(function (k) { return '<button type="button" role="tab" aria-selected="' + (tab === k) + '" data-tab="' + k + '">' + esc(t("adm.tab." + k)) + "</button>"; }).join("") + "</div>" +
+      '<div class="tabs" role="tablist">' + ["orders", "reports", "listings", "messages", "plan"].map(function (k) { return '<button type="button" role="tab" aria-selected="' + (tab === k) + '" data-tab="' + k + '">' + esc(t("adm.tab." + k)) + "</button>"; }).join("") + "</div>" +
       '<div id="panel" role="tabpanel">' + panel() + "</div>";
     if (tab === "plan") i18n.apply($("#panel"));
   }
@@ -22,6 +22,7 @@
       var tpl = $("#plan-tpl");
       return '<div class="notice">' + C.icon("lock", "icon--sm") + "<p>" + esc(t("adm.planNote")) + "</p></div>" + (tpl ? tpl.innerHTML : "");
     }
+    if (tab === "orders") return window.Pheri.orders.listHtml(data.orders, true);
     var list = data[tab];
     if (list === null) return '<div class="loading">' + esc(t("common.loading")) + "</div>";
     if (!list.length) return '<div class="market__empty">' + esc(t("adm.empty")) + "</div>";
@@ -42,7 +43,16 @@
     }).join("") + "</ul>";
   }
 
+  function loadOrders() {
+    window.Pheri.orders.load({ limit: 200 }).then(function (list) {
+      var rank = { disputed: 0, agreed: 1, shipped: 1 };
+      data.orders = list.sort(function (a, b) { return (rank[a.status] == null ? 2 : rank[a.status]) - (rank[b.status] == null ? 2 : rank[b.status]); });
+      refresh();
+    });
+  }
+  window.Pheri.orders.bind(root, loadOrders);
   function load() {
+    loadOrders();
     C.sb.from("reports").select("id, listing_id, reason, created_at, listing:listings(title,status)").eq("resolved", false).order("created_at", { ascending: false }).limit(100)
       .then(function (r) { data.reports = r.data || []; refresh(); });
     C.sb.from("listings").select("id,title,price,city,status,created_at, seller:profiles(display_name)").order("created_at", { ascending: false }).limit(100)

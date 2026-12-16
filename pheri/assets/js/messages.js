@@ -4,7 +4,7 @@
   var C = window.Pheri.core, i18n = window.Pheri.i18n, t = i18n.t;
   var $ = C.$, esc = C.esc;
   var root = $("#chat-root");
-  var convs = [], active = null, msgs = [], channel = null, pollTimer = null, listTimer = null, offerOpen = false;
+  var convs = [], active = null, msgs = [], convOrder = null, orderFormOpen = false, channel = null, pollTimer = null, listTimer = null, offerOpen = false;
 
   function me() { return C.auth.user && C.auth.user.id; }
   function other(c) { return c.buyer_id === me() ? (c.seller || {}) : (c.buyer || {}); }
@@ -107,6 +107,39 @@
     "</div>";
   }
 
+  function acceptedAmount() {
+    for (var i = msgs.length - 1; i >= 0; i--) { var p = sysParse(msgs[i].body); if (p && p.kind === "accepted") return p.amount; }
+    return null;
+  }
+  function orderBarHtml() {
+    if (!active) return "";
+    var l = active.listing || {};
+    if (convOrder && ["agreed", "shipped", "disputed"].indexOf(convOrder.status) > -1 || convOrder && convOrder.status === "completed") {
+      return '<div class="chat-order">' + C.icon("package", "icon--sm") + "<span>" + esc(t("ord.chatBar", { price: C.priceText(convOrder.amount), status: t("ord.st." + convOrder.status) })) + '</span><a class="btn btn--sm btn--outline" href="account.html#orders">' + esc(t("ord.track")) + "</a></div>";
+    }
+    if (l.status !== "active") return "";
+    var acc = acceptedAmount();
+    if (!orderFormOpen) {
+      return '<div class="chat-order">' + C.icon("package", "icon--sm") + "<span>" + esc(t(acc ? "ord.chatAgreed" : "ord.chatStart", { price: C.priceText(acc || l.price) })) + '</span><button class="btn btn--sm" type="button" data-order-open>' + esc(t("ord.start")) + "</button></div>";
+    }
+    return '<form class="chat-order chat-order--form" id="order-form">' +
+      '<div class="field"><label for="o-amount">' + esc(t("ord.agreedPrice")) + '</label><input class="input" id="o-amount" type="number" min="1" max="10000000" required value="' + esc(acc || l.price || "") + '"></div>' +
+      '<fieldset class="field"><legend>' + esc(t("ord.how")) + '</legend><div class="radio-row">' +
+        '<label class="check"><input type="radio" name="o-method" value="meetup" checked><span>' + esc(t("ord.m.meetup")) + '</span></label>' +
+        '<label class="check"><input type="radio" name="o-method" value="courier"><span>' + esc(t("ord.m.courier")) + "</span></label></div></fieldset>" +
+      '<p class="form__hint">' + esc(t("ord.testModeShort")) + '</p>' +
+      '<div class="btn-row"><button class="btn btn--sm" type="submit">' + esc(t("ord.create")) + '</button><button class="btn btn--sm btn--outline" type="button" data-order-close>' + esc(t("common.cancel")) + "</button></div></form>";
+  }
+  function renderOrderBar() { var el = $("#order-slot"); if (el) el.innerHTML = orderBarHtml(); }
+  function loadOrder() {
+    if (!active) return;
+    var cid = active.id;
+    C.sb.from("orders").select("id, status, amount").eq("conversation_id", cid).order("created_at", { ascending: false }).limit(1).then(function (r) {
+      if (!active || active.id !== cid) return;
+      convOrder = r.data && r.data[0] || null; if (!orderFormOpen) renderOrderBar();
+    });
+  }
+
   function paneHtml() {
     if (!active) return '<div class="chat-pane__empty">' + C.icon("chat", "icon--lg") + "<p>" + esc(t("msg.pick")) + "</p></div>";
     var l = active.listing || {}, o = other(active);
@@ -119,6 +152,7 @@
         (l.status && l.status !== "active" ? " · " + esc(t("status." + l.status)) : "") + "</span>" +
         '<span class="chat-head__who">' + esc(t(role(active) === "buyer" ? "msg.withSeller" : "msg.withBuyer", { name: o.display_name || t("msg.member") })) + "</span></span></a>" +
       "</div>" +
+      '<div id="order-slot">' + orderBarHtml() + "</div>" +
       '<ol class="chat-msgs" id="chat-msgs" aria-live="polite">' + (msgs.length ? msgs.map(bubble).join("") : '<li class="msg-sys">' + esc(t("msg.startHint")) + "</li>") + "</ol>" +
       (canOffer ? chipsHtml() : '<p class="chat-closed">' + esc(t("msg.closed")) + "</p>") +
       '<form class="chat-compose" id="chat-form">' +
@@ -160,7 +194,7 @@
       if (r.error) { C.toast(C.errorText(r.error), true); return; }
       var changed = JSON.stringify(r.data) !== JSON.stringify(msgs);
       msgs = r.data || [];
-      if (changed) renderMsgs();
+      if (changed) { renderMsgs(); if (!orderFormOpen) loadOrder(); }
     });
   }
   function markRead() {
@@ -173,10 +207,11 @@
   }
   function openConv(id, push) {
     var c = find(id); if (!c) return;
-    active = c; msgs = []; offerOpen = false;
+    active = c; msgs = []; offerOpen = false; convOrder = null; orderFormOpen = false;
     if (push) history.pushState({ c: id }, "", "messages.html?c=" + encodeURIComponent(id));
     render();
-    loadMsgs().then(markRead);
+    loadMsgs().then(function () { markRead(); renderOrderBar(); });
+    loadOrder();
     subscribe();
     if (window.innerWidth < 768) window.scrollTo(0, root.offsetTop - 70);
   }
@@ -218,6 +253,8 @@
     var o = e.target.closest("[data-open]");
     if (o) { e.preventDefault(); openConv(o.getAttribute("data-open"), true); return; }
     if (e.target.closest("[data-back]")) { closeConv(true); return; }
+    if (e.target.closest("[data-order-open]")) { orderFormOpen = true; renderOrderBar(); var a = $("#o-amount"); if (a) a.focus(); return; }
+    if (e.target.closest("[data-order-close]")) { orderFormOpen = false; renderOrderBar(); return; }
     if (e.target.closest("[data-toggle-offer]")) {
       offerOpen = !offerOpen;
       $("#offer-box").hidden = !offerOpen;
@@ -243,6 +280,21 @@
   });
 
   root.addEventListener("submit", function (e) {
+    if (e.target.id === "order-form") {
+      e.preventDefault();
+      var amt = Math.round(Number($("#o-amount").value));
+      if (!amt || amt < 1) { $("#o-amount").focus(); return; }
+      var method = (e.target.querySelector('input[name="o-method"]:checked') || {}).value || "meetup";
+      var btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true;
+      C.sb.rpc("create_order", { conv: active.id, amount: amt, method: method }).then(function (r) {
+        btn.disabled = false;
+        if (r.error) { C.toast(C.errorText(r.error), true); return; }
+        orderFormOpen = false; C.toast(t("ord.created"));
+        send({ body: t("ord.chatMsg", { price: C.priceText(amt), method: t("ord.m." + method) }) });
+        loadOrder();
+      });
+      return;
+    }
     if (e.target.id === "chat-form") {
       e.preventDefault();
       var ta = $("#chat-text"), body = ta.value.trim();

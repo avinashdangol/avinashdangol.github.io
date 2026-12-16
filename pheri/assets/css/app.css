@@ -263,3 +263,54 @@ fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* Admin: business plan tab (moved from the homepage) */
 .plan .section { padding-block: var(--sp-8); background: none; }
 .plan .container { padding-inline: 0; }
+
+/* ---------- Orders and tracking ---------- */
+.ord-list { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
+.ord { display: grid; gap: var(--sp-4); padding: var(--sp-5); }
+.ord--alert { border: 2px solid var(--c-warn-border); }
+.ord__head { display: flex; align-items: flex-start; gap: var(--sp-3); }
+.ord__img { width: 56px; height: 56px; border-radius: var(--r-sm); overflow: hidden; background: var(--c-bg-alt); display: grid; place-items: center; color: var(--c-muted); flex: none; }
+.ord__img img { width: 100%; height: 100%; object-fit: cover; }
+.ord__main { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.ord__main a { color: var(--c-text); text-decoration: none; }
+.ord__main a:hover { color: var(--c-primary); }
+.ord__meta { font-size: var(--fs-xs); color: var(--c-muted); }
+.ord__head .badge { flex: none; }
+.tracker { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
+.tracker li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--c-muted); position: relative; }
+.tracker li + li::before { content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 3px; background: var(--c-border); z-index: 0; }
+.tracker li.is-done + li.is-done::before, .tracker li.is-done + li.is-next::before { background: var(--c-primary); }
+.tracker__dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--c-white); border: 2px solid var(--c-border); position: relative; z-index: 1; font-weight: var(--fw-bold); }
+.tracker li.is-done { color: var(--c-primary-dark); }
+.tracker li.is-done .tracker__dot { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-white); }
+.tracker li.is-next .tracker__dot { border-color: var(--c-primary); color: var(--c-primary); }
+.tracker--off { opacity: .5; }
+.ord-track { display: flex; align-items: center; gap: var(--sp-2); margin: 0; padding: var(--sp-3); background: var(--c-bg-alt); border-radius: var(--r-sm); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.ord-hint { margin: 0; font-size: var(--fs-sm); color: var(--c-primary-dark); background: var(--c-primary-light); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); }
+.ord-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: flex-start; }
+.ord-actions > .ord-form { flex-basis: 100%; }
+.ord-form { display: grid; gap: var(--sp-2); }
+.ord-form .form__row { margin: 0; }
+.ord-form .btn { justify-self: start; }
+.ord-dispute { flex-basis: 100%; }
+.ord-dispute > summary { list-style: none; display: inline-flex; cursor: pointer; }
+.ord-dispute > summary::-webkit-details-marker { display: none; }
+.ord-dispute[open] > summary { margin-bottom: var(--sp-2); }
+.ord-history summary { cursor: pointer; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--c-primary-dark); }
+.ord-history ol { list-style: none; margin: var(--sp-3) 0 0; padding: 0 0 0 var(--sp-4); border-left: 2px solid var(--c-border); display: grid; gap: var(--sp-3); }
+.ord-history li { display: grid; gap: 2px; font-size: var(--fs-sm); }
+.ord-history time { font-size: var(--fs-xs); color: var(--c-muted); }
+.ord-history em { display: block; font-style: normal; color: var(--c-muted); }
+.chat-order { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; padding: var(--sp-2) var(--sp-4); background: var(--c-primary-light); color: var(--c-primary-dark); font-size: var(--fs-sm); border-bottom: 1px solid var(--c-border); }
+.chat-order > span { flex: 1; min-width: 160px; }
+.chat-order--form { display: grid; gap: var(--sp-3); }
+.chat-order--form fieldset { border: 0; padding: 0; margin: 0; }
+.chat-order--form legend { font-weight: var(--fw-semibold); margin-bottom: 4px; }
+.radio-row { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+.radio-row .check { padding-top: 0; min-height: 32px; align-items: center; }
+@media (max-width: 479px) {
+  .ord { padding: var(--sp-4); }
+  .ord__head { flex-wrap: wrap; }
+  .ord__main { flex-basis: calc(100% - 56px - var(--sp-3)); }
+  .ord__head .badge { margin-left: calc(56px + var(--sp-3)); }
+}

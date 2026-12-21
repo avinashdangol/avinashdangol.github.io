@@ -35,17 +35,25 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .orb.b{width:420px;height:420px;right:-120px;top:55vh;background:rgba(45,212,191,.16);animation:orbB 26s ease-in-out infinite alternate}
 @keyframes orbA{to{transform:translate(120px,-90px) scale(1.15)}}
 @keyframes orbB{to{transform:translate(-140px,-120px) scale(.9)}}
-/* Floating glass status chips around the hero (wide screens only) */
-.hero{position:relative}
-.chip-float{position:absolute;display:none;align-items:center;gap:8px;font-family:var(--mono);font-size:.78rem;color:var(--ink);padding:8px 12px;border-radius:10px;
-  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -18px rgba(0,0,0,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  animation:chipFloat 7s ease-in-out infinite;pointer-events:none;white-space:nowrap}
-.chip-float b{color:var(--pass)}
-.chip-float.warn b{color:var(--learn)}
-.chip-float.bug b{color:var(--accent)}
-@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@media (min-width:1180px){.chip-float{display:inline-flex}}
+/* Hero depth: a warm spotlight behind the intro, a glowing horizon line, and floating 3D glass tiles */
+.hero{position:relative;isolation:isolate}
+.hero .spot{position:absolute;z-index:-1;left:-10%;top:-30%;width:80%;height:130%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,107,107,.30),rgba(255,140,90,.10) 55%,transparent 75%);filter:blur(20px);animation:spot 12s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;z-index:-1;left:-20%;right:-20%;bottom:-2px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,107,107,.7) 30%,rgba(45,212,191,.6) 70%,transparent);box-shadow:0 0 24px 2px rgba(255,107,107,.35)}
+@keyframes spot{to{transform:translate(8%,6%) scale(1.08)}}
+.tiles{display:none;position:absolute;inset:0;pointer-events:none;z-index:0}
+.tile3d{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:22%;color:#FFD3C9;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 55%,rgba(255,107,107,.10));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 20px rgba(0,0,0,.25),0 24px 50px -18px rgba(0,0,0,.9),0 0 50px -12px rgba(255,107,107,.6);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:tile3d 9s ease-in-out infinite;pointer-events:none}
+.tile3d svg{width:48%;height:48%;filter:drop-shadow(0 0 8px rgba(255,140,120,.7))}
+.tile3d.mid{opacity:.85;color:#BDF3EA;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 20px 40px -18px rgba(0,0,0,.9),0 0 44px -12px rgba(45,212,191,.55)}
+.tile3d.mid svg{filter:drop-shadow(0 0 8px rgba(45,212,191,.7))}
+.tile3d.far{opacity:.55;filter:blur(1.2px)}
+@keyframes tile3d{0%,100%{transform:perspective(600px) rotateX(10deg) rotateY(-14deg) translateY(0)}50%{transform:perspective(600px) rotateX(-6deg) rotateY(12deg) translateY(-14px)}}
+@media (min-width:1400px){.tiles{display:block}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden}
@@ -204,9 +212,16 @@ footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);paddi
 <div class="wrap">
 
 <header class="hero">
-  <span class="chip-float" style="left:44%;top:6%;animation-delay:-1s" aria-hidden="true"><b>✓</b> 15+ test cases passed</span>
-  <span class="chip-float bug" style="right:-2%;top:2%;animation-delay:-3s" aria-hidden="true"><b>●</b> bug reported</span>
-  <span class="chip-float warn" style="left:46%;bottom:4%;animation-delay:-5s" aria-hidden="true"><b>◆</b> regression run</span>
+  <div class="spot" aria-hidden="true"></div>
+  <div class="tiles" aria-hidden="true">
+    <div class="tile3d near" style="left:-170px;top:8%;width:84px;height:84px;animation-delay:-1s;animation-duration:8s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8a4 4 0 0 1 8 0v1H8z"/><rect x="7" y="9" width="10" height="10" rx="5"/><path d="M12 9v10M3 13h4M17 13h4M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/></svg></div>
+    <div class="tile3d mid" style="left:-120px;top:60%;width:62px;height:62px;animation-delay:-4s;animation-duration:9s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
+    <div class="tile3d far" style="left:41%;top:3%;width:56px;height:56px;animation-delay:-2s;animation-duration:10s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg></div>
+    <div class="tile3d near" style="right:-165px;top:4%;width:76px;height:76px;animation-delay:-3s;animation-duration:8.5s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg></div>
+    <div class="tile3d mid" style="right:-115px;top:56%;width:60px;height:60px;animation-delay:-6s;animation-duration:9.5s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div>
+    <div class="tile3d far" style="left:47%;bottom:7%;width:52px;height:52px;animation-delay:-5s;animation-duration:11s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg></div>
+    <div class="tile3d far" style="right:31%;top:4%;width:46px;height:46px;animation-delay:-7s;animation-duration:12s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg></div>
+  </div>
   <div class="hero-text">
     <span class="status rise"><i></i>Open to QA &amp; Technical Support roles</span>
     <h1 class="rise">Avinash Dangol<span class="dot">.</span></h1>

@@ -11,19 +11,41 @@
 <style>
 /* Layout: sticky nav, split hero (intro + live "test run" console), then case-file sections that reveal on scroll */
 :root{
-  --bg:#F5F6F8; --surface:#FFFFFF; --ink:#141B2D; --muted:#5A6275; --line:#DDE1E8;
-  --accent:#B8233A; --accent-soft:#F7E3E6; --pass:#1F7A4D; --pass-soft:#E2F2E9; --learn:#8A5A00; --learn-soft:#FBF0D9;
-  --console:#141B2D; --console-ink:#D7DCE8; --console-dim:#7D869C;
-  --nav:rgba(245,246,248,.82);
+  --bg:#0A0D14; --surface:#121723; --ink:#ECEFF5; --muted:#9AA3B6; --line:rgba(255,255,255,.09);
+  --accent:#FF6B6B; --accent-soft:rgba(255,107,107,.14); --pass:#5FD39A; --pass-soft:rgba(95,211,154,.13); --learn:#F2C46B; --learn-soft:rgba(242,196,107,.14);
+  --console:#070A11; --console-ink:#D7DCE8; --console-dim:#6B7489;
+  --nav:rgba(10,13,20,.72);
   --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#0F1320; --surface:#171C2C; --ink:#E9ECF3; --muted:#9AA2B5; --line:#2A3146;
-  --accent:#F0657A; --accent-soft:#3A1C24; --pass:#5FD39A; --pass-soft:#163326; --learn:#F2C46B; --learn-soft:#3A2E14;
-  --console:#0A0D17; --console-ink:#D7DCE8; --console-dim:#6B7489; --nav:rgba(15,19,32,.82); color-scheme:dark}}
-
+/* Background: coral and teal aurora over a dot grid, with two slowly drifting light orbs */
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(700px 480px at 8% 0%,rgba(255,107,107,.20),transparent 65%),
+    radial-gradient(760px 560px at 100% 18%,rgba(45,212,191,.13),transparent 62%),
+    radial-gradient(900px 600px at 40% 110%,rgba(242,196,107,.08),transparent 60%),
+    #0A0D14}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 75%)}
+.orb{position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(60px);opacity:.55}
+.orb.a{width:340px;height:340px;left:-80px;top:30vh;background:rgba(255,107,107,.22);animation:orbA 22s ease-in-out infinite alternate}
+.orb.b{width:420px;height:420px;right:-120px;top:55vh;background:rgba(45,212,191,.16);animation:orbB 26s ease-in-out infinite alternate}
+@keyframes orbA{to{transform:translate(120px,-90px) scale(1.15)}}
+@keyframes orbB{to{transform:translate(-140px,-120px) scale(.9)}}
+/* Floating glass status chips around the hero (wide screens only) */
+.hero{position:relative}
+.chip-float{position:absolute;display:none;align-items:center;gap:8px;font-family:var(--mono);font-size:.78rem;color:var(--ink);padding:8px 12px;border-radius:10px;
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -18px rgba(0,0,0,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  animation:chipFloat 7s ease-in-out infinite;pointer-events:none;white-space:nowrap}
+.chip-float b{color:var(--pass)}
+.chip-float.warn b{color:var(--learn)}
+.chip-float.bug b{color:var(--accent)}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media (min-width:1180px){.chip-float{display:inline-flex}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden}
@@ -61,7 +83,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.8rem;color:var(--pass);background:var(--pass-soft);padding:5px 12px;border-radius:999px;width:fit-content}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--pass);animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pass) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.hero h1 .dot{color:var(--accent)}
+.hero h1{background:linear-gradient(180deg,#fff 35%,#FFC2C2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .dot{color:var(--accent);-webkit-text-fill-color:var(--accent)}
 .typed{font-family:var(--mono);font-size:clamp(1rem,2.4vw,1.2rem);color:var(--accent);font-weight:600;min-height:1.6em}
 .typed .caret{display:inline-block;width:.6ch;background:var(--accent);margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -69,8 +92,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.95rem}
 .contact{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .95rem var(--body);text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px -8px rgba(20,27,45,.35);border-color:var(--ink)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px -8px rgba(0,0,0,.6);border-color:rgba(255,255,255,.35)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1A0A0D;box-shadow:0 10px 28px -10px rgba(255,107,107,.8)}
 .btn.primary:hover{border-color:var(--accent)}
 
 /* Test-run console */
@@ -97,13 +120,13 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 /* Sections */
 main{display:flex;flex-direction:column;gap:80px;padding-bottom:72px}
 section{display:flex;flex-direction:column;gap:22px}
-.head{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.head{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:10px}
 
 /* Case files */
 .cases{display:grid;grid-template-columns:1fr;gap:18px}
-.case{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:14px;transition:transform .25s,box-shadow .25s,border-color .25s;position:relative;overflow:hidden}
+.case{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:14px;transition:transform .25s,box-shadow .25s,border-color .25s;position:relative;overflow:hidden}
 .case::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .35s}
-.case:hover{transform:translateY(-3px);box-shadow:0 14px 32px -18px rgba(20,27,45,.4);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.case:hover{transform:translateY(-3px);box-shadow:0 22px 44px -22px rgba(255,107,107,.35);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 .case:hover::before{transform:scaleY(1)}
 .case-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
 .id{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
@@ -141,12 +164,12 @@ ul.checks li::before{content:"✓";position:absolute;left:0;color:var(--pass);fo
 .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:8px;min-width:0}
 
 /* Contact band */
-.cta{background:var(--ink);color:var(--bg);border-radius:16px;padding:40px 32px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
-.cta h2{color:var(--bg)}
-.cta p{color:color-mix(in srgb,var(--bg) 78%,var(--ink))}
+.cta{background:linear-gradient(135deg,rgba(255,107,107,.18),rgba(45,212,191,.08)),var(--surface);border:1px solid rgba(255,255,255,.1);color:var(--ink);border-radius:16px;padding:40px 32px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.cta h2{color:var(--ink)}
+.cta p{color:var(--muted)}
 .cta .email{font-family:var(--mono);font-size:1rem;user-select:all}
-.cta .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,var(--ink))}
-.cta .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.cta .btn{background:transparent;color:var(--ink);border-color:rgba(255,255,255,.25)}
+.cta .btn.primary{background:var(--accent);border-color:var(--accent);color:#1A0A0D}
 footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-block:20px 32px}
 
 /* Motion: page-load stagger + scroll reveal (only when JS runs, so content stays visible without it) */
@@ -160,6 +183,7 @@ footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);paddi
 </style>
 </head>
 <body>
+<div class="orb a" aria-hidden="true"></div><div class="orb b" aria-hidden="true"></div>
 <div class="progress" id="progress"></div>
 
 <nav class="gutter">
@@ -180,6 +204,9 @@ footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);paddi
 <div class="wrap">
 
 <header class="hero">
+  <span class="chip-float" style="left:44%;top:6%;animation-delay:-1s" aria-hidden="true"><b>✓</b> 15+ test cases passed</span>
+  <span class="chip-float bug" style="right:-2%;top:2%;animation-delay:-3s" aria-hidden="true"><b>●</b> bug reported</span>
+  <span class="chip-float warn" style="left:46%;bottom:4%;animation-delay:-5s" aria-hidden="true"><b>◆</b> regression run</span>
   <div class="hero-text">
     <span class="status rise"><i></i>Open to QA &amp; Technical Support roles</span>
     <h1 class="rise">Avinash Dangol<span class="dot">.</span></h1>

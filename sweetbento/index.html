@@ -82,6 +82,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:500;font-size:15px;paddi
 #pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 [data-view=calendar] #two,[data-view=calendar] #ym,[data-view=calendar] .acts button:not(#a4),body:not([data-view=calendar]) #a4{display:none}
 [data-view=calendar] .hero .w{grid-template-columns:minmax(0,1fr) 150px}[data-view=calendar] h1{margin-bottom:20px}
+#rem fieldset{margin:16px 0}#rtl{max-width:220px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:12px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{background:none;color:inherit;border-color:currentColor}
 #note{background:var(--tint);padding-block:10px}
@@ -111,7 +112,10 @@ footer{padding-block:32px 40px;color:var(--soft);font-size:14px}
 </div>
 <div id="v-entries" hidden><section><div class="card"><div class="head"><h2>All entries</h2><button class="csv" id="csv1">Download for Excel</button></div>
 <div class="tools"><input id="q" type="search" placeholder="Search cake, customer, note or who added it" aria-label="Search"><select id="flt" aria-label="Show"><option value="">Everything</option><option value="order">Cake orders</option><option value="owe">Not fully paid</option><option value="uber">With Uber</option><option value="out">Expenses</option><option value="in">Other money in</option><option value="own">Owner's money</option></select></div><p class="s" id="cnt"></p><div id="list"></div></div></section></div>
-<div id="v-calendar" hidden><section><div class="card"><div class="cal" id="cg"></div></div></section><section><div class="card"><div class="head"><h2 id="dh"></h2><button id="da">Add on this day</button></div><div id="dl"></div></div></section></div>
+<div id="v-calendar" hidden><section><div class="card"><div class="cal" id="cg"></div></div></section><section><div class="card"><div class="head"><h2 id="dh"></h2><button id="da">Add on this day</button></div><div id="dl"></div></div></section>
+<section><div class="card" id="rem"><div class="head"><h2>Email reminders</h2></div><p class="s" id="rs"></p>
+<fieldset><legend>Send an email</legend><div class="chips" id="rd"></div></fieldset>
+<label class="f" id="rtl">At this time<select id="rt"></select></label></div></section></div>
 <div id="v-balance" hidden>
 <section class="cols"><div class="card"><h2>What the business has</h2><p class="s asof"></p><div id="bl"></div></div><div class="card"><h2>Where it came from</h2><p class="s asof"></p><div id="br"></div></div></section>
 <section><div class="card"><div class="head"><h2>Profit by month, <span id="yy"></span></h2><button class="csv" id="csv2">Download for Excel</button></div><div class="scroll"><table><thead><tr><th>Month</th><th>In</th><th>Ingredients</th><th>Uber</th><th>Other</th><th>Profit</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div></div></section>
@@ -175,6 +179,15 @@ const pt=p=>p.kind==='note'?(p.note||'Note'):(p.cake||'Cake order'),pk=p=>p.date
 const dayName=d=>D(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 function prow(p,far){const t=today(),s=[p.kind==='note'?'':p.who,N(p.price)?'price '+z(p.price):'',p.kind==='note'?'':p.note].filter(Boolean).join(', ');
   return `<div class="row ${p.done?'fin':''}"><button class="open" data-plan="${esc(p.id)}"><small>${far?esc(D(p.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})):''} ${esc(p.time||(far?'':'Any time'))}</small><span><b>${esc(pt(p))}</b><small>${esc(s)}</small>${who(p)?`<small>${esc(who(p))}</small>`:''}</span><span class="num"><small>${p.done?(p.order?'order made':'done'):p.date<t?'date has passed':p.date===t?'today':p.kind==='note'?'note':'advance order'}</small></span></button>${p.done?'':p.kind==='note'?`<button class="pay" data-done="${esc(p.id)}">Done</button>`:`<button class="pay" data-make="${esc(p.id)}">Make it an order</button>`}</div>`}
+// Email reminders: the Google script reads settings/reminders and sends the emails.
+const RD={0:'On the day',1:'1 day before',2:'2 days before',3:'3 days before',7:'1 week before'};let rem={days:'0,2',time:'07:00'};
+$('rd').innerHTML=Object.entries(RD).map(([k,t])=>`<label><input type="checkbox" value="${k}"><span>${t}</span></label>`).join('');
+$('rt').innerHTML=Array.from({length:34},(_,i)=>`<option>${p2(5+(i>>1))}:${i%2?'30':'00'}</option>`).join('');
+function drawRem(){const d=rem.days.split(',').filter(Boolean);for(const c of $('rd').querySelectorAll('input'))c.checked=d.includes(c.value);$('rt').value=rem.time;$('rtl').hidden=!d.length;
+  $('rs').textContent=d.length?'Both of you get an email with the advance orders and notes. No email when nothing is planned.':'Reminders are off. Choose a day to turn them on.'}
+$('rem').onchange=async()=>{if(!db)return drawRem();const old=rem,days=[...$('rd').querySelectorAll('input:checked')].map(c=>c.value).join(','),time=$('rt').value;rem={days,time};drawRem();
+  try{await db.doc('settings/reminders').set({days,time,at:Date.now(),by:window.booksUser||''});toast(days?`Saved. Emails come at about ${time}`:'Reminders are off')}catch(x){rem=old;drawRem();toast(why(x))}};
+drawRem();
 function drawCal(){
   const t=today(),A=[...P].sort((a,b)=>pk(a)<pk(b)?-1:1),up=A.filter(p=>!p.done);
   $('upS').hidden=!up.length;$('up').innerHTML=up.slice(0,5).map(p=>prow(p,1)).join('');
@@ -315,6 +328,7 @@ function start(s){
       if(!q.metadata.fromCache){clearTimeout(slow);say('')}
       if(E.length||!q.metadata.fromCache){ready=true;draw();back()}},er);
     d.collection('plans').onSnapshot(q=>{P=q.docs.map(x=>({...x.data(),id:x.id})).filter(p=>/^\d{4}-\d\d-\d\d$/.test(p.date));draw()},er);
+    d.doc('settings/reminders').onSnapshot(x=>{const v=x.data();if(v&&/^\d\d:\d\d$/.test(v.time))rem={days:String(v.days??''),time:v.time};drawRem()},er);
     let first=true;d.doc('settings/main').onSnapshot(x=>{const v=x.data();if(v)cfg={bank:N(v.bank),cash:N(v.cash)};if(!x.metadata.fromCache)cfgReady=true;if(first||!$('set').contains(document.activeElement))fillSet();if(cfgReady)first=false;draw()},er)}).catch(()=>{clearTimeout(slow);say(NODB)})}
 window.claude?.hot?.snapshot?.(()=>({month,year,q:$('q').value,flt:$('flt').value,form:form?{t:form.t,id:form.id,ref:form.ref,touched:form.touched,v:vals()}:null}));
 if(window.claude?.hot?.ready)claude.hot.ready(start);else start(window.claude?.hot?.data??{});

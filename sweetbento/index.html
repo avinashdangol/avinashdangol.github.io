@@ -22,7 +22,7 @@ button:hover{border-color:var(--soft)}button:disabled{opacity:.55;cursor:default
 .w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
 header{background:var(--hero)}
 header .w{display:flex;align-items:center;gap:8px;padding-block:10px;flex-wrap:wrap}
-nav{display:flex;gap:4px;flex:1}
+nav{display:flex;gap:4px;flex:1 1 auto}
 nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:500}
 nav a[aria-current]{background:var(--card)}
 .hero{background:var(--hero);padding-block:12px 36px}
@@ -58,7 +58,7 @@ small,.s{color:var(--soft);font-size:14px}
 .row .num{text-align:right;font-weight:600}.row .num small{font-weight:400}
 .pay{flex:none;font-size:14px;padding-inline:12px}
 .tools{display:flex;gap:10px;margin-block:16px;flex-wrap:wrap}.tools input{flex:2 1 200px}.tools select{flex:1 1 150px}
-input:not([type=radio]),select{width:100%;min-height:46px;border:1px solid color-mix(in srgb,var(--soft) 55%,transparent);border-radius:12px;background:var(--card);padding:8px 12px;font-size:16px}
+input:not([type=radio]),select,textarea{width:100%;min-height:46px;border:1px solid color-mix(in srgb,var(--soft) 55%,transparent);border-radius:12px;background:var(--card);padding:8px 12px;font-size:16px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:10px 8px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--soft);font-size:14px;border:0}th:first-child,td:first-child{text-align:left;white-space:normal}tfoot td{font-weight:600;border-top:2px solid var(--ink)}
 .tot{border-top:2px solid var(--ink);font-weight:600;margin-top:6px;font-size:18px}
 dialog{border:0;padding:0;border-radius:22px;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}
@@ -74,26 +74,35 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:500;font-size:15px;paddi
 .top{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-22px -22px 0;padding:12px 12px 8px 22px}.top button{width:44px;padding:0;font-size:20px;line-height:1;flex:none}
 #fm .end{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:0 -22px -22px;padding:12px 22px}
 .err{color:var(--bad);font-weight:500}.err:empty{display:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal>span{text-align:center;color:var(--soft);font-size:14px}
+.cal button{min-height:92px;padding:6px;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;font-weight:400;overflow:hidden}
+.cal b{font-weight:600;font-size:15px;align-self:flex-start;min-width:26px;text-align:center;border-radius:8px}.cal .now b{background:var(--in);color:#fff}
+.cal .sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cal i{font-style:normal;font-size:13px;line-height:1.35;padding:1px 6px;border-radius:5px;background:var(--hero);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal .nt{background:var(--tint);border:1px solid var(--line)}.cal .dn,.fin b{text-decoration:line-through;opacity:.65}
+#pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+[data-view=calendar] #two,[data-view=calendar] #ym,[data-view=calendar] .acts button:not(#a4),body:not([data-view=calendar]) #a4{display:none}
+[data-view=calendar] .hero .w{grid-template-columns:minmax(0,1fr) 150px}[data-view=calendar] h1{margin-bottom:20px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:12px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{background:none;color:inherit;border-color:currentColor}
 #note{background:var(--tint);padding-block:10px}
 footer{padding-block:32px 40px;color:var(--soft);font-size:14px}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.hero .w{grid-template-columns:minmax(0,1fr) 190px;gap:20px}}
-@media(max-width:600px){.hero .w{grid-template-columns:minmax(0,1fr)}.hero{padding-block:4px 26px}.hero img{width:132px;margin:auto;order:-1}.per{justify-content:center}.per b{min-width:7.6em}nav a{padding:10px 11px}
+@media(max-width:600px){.hero .w{grid-template-columns:minmax(0,1fr)}.hero{padding-block:4px 26px}.hero img{width:132px;margin:auto;order:-1}.per{justify-content:center}.per b{min-width:7.6em}nav a{padding:10px 9px}nav{gap:2px}.cal{gap:3px}.cal button{min-height:58px;padding:3px;align-items:center;border-radius:9px}.cal i{font-size:0;padding:0;width:80%;height:6px;flex:none;background:var(--in)}.cal .nt{background:var(--soft);border:0}.cal b{align-self:center}[data-view=calendar] .hero .w{grid-template-columns:minmax(0,1fr)}
 .acts button{flex:1;padding-inline:10px}.acts .main{flex-basis:100%}body:not([data-view=home]) .hero img{display:none}.card{padding:18px 14px}.row{flex-wrap:wrap;gap:0}.row>.open{gap:8px;flex-basis:100%}.pay{margin:0 0 12px 4px}table,th{font-size:13px}th,td{padding-inline:3px}form{padding:18px 16px}.top{margin:-18px -16px 0;padding-left:16px}#fm .end{margin:0 -16px -18px;padding-inline:16px}}
 #gate{position:fixed;inset:0;z-index:9;background:var(--hero);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;overflow:auto}#gate img{width:min(260px,60vw);height:auto}#gate p{max-width:24em;overflow-wrap:anywhere}#gate button{min-height:50px;padding-inline:26px}.locked{overflow:hidden}.locked>:not(#gate){visibility:hidden}
 </style></head><body class="locked">
 <div id="gate"><img src="logo.webp" alt="Sweet Bento Cake by SA" width="480" height="480"><h1>Sweet Bento money</h1><p id="gm" role="status">Loading…</p><button class="main" id="gin" hidden>Sign in with Google</button><button id="gout" hidden>Sign out</button></div>
-<header><div class="w"><nav aria-label="Pages"><a href="#home">Home</a><a href="#entries">All entries</a><a href="#balance">Balance</a></nav><button id="who" hidden>Sign out</button></div></header>
+<header><div class="w"><nav aria-label="Pages"><a href="#home">Home</a><a href="#entries">Entries</a><a href="#calendar">Calendar</a><a href="#balance">Balance</a></nav><button id="who" hidden>Sign out</button></div></header>
 <div id="note" role="status" hidden><p class="w"></p></div>
 <div class="hero"><div class="w"><div>
 <div class="per"><button class="ar" id="prev" aria-label="Earlier">‹</button><b id="pn"></b><button class="ar" id="next" aria-label="Later">›</button><button id="ym"></button></div>
 <h1 id="ttl">Opening your books…</h1>
 <div class="two" id="two"></div>
-<div class="acts"><button class="main" id="a1">Add cake order</button><button id="a2">Add expense</button><button id="a3">Other money</button></div>
+<div class="acts"><button class="main" id="a1">Add cake order</button><button id="a2">Add expense</button><button id="a3">Other money</button><button class="main" id="a4">Add advance order or note</button></div>
 </div><img src="logo.webp" alt="Sweet Bento Cake by SA" width="480" height="480"></div></div>
 <main class="w">
 <div id="v-home">
+<section id="upS" hidden><div class="card"><div class="head"><h2>Coming up</h2><button id="cal">Open calendar</button></div><div id="up"></div></div></section>
 <section class="cols"><div class="card"><h2>How customers paid</h2><div id="ins"></div></div><div class="card"><h2>Where the money went</h2><div id="outs"></div></div></section>
 <section class="cols"><div class="card"><div class="head"><h2>Month by month</h2><div class="key"><span style="--c:var(--in)">In</span><span style="--c:var(--out)">Out</span></div></div><p id="cr" class="s" aria-live="polite"></p><div id="ch"></div><div id="cl"></div></div>
 <div class="card"><h2>Which cakes bring in most</h2><div id="cakes"></div></div></section>
@@ -102,6 +111,7 @@ footer{padding-block:32px 40px;color:var(--soft);font-size:14px}
 </div>
 <div id="v-entries" hidden><section><div class="card"><div class="head"><h2>All entries</h2><button class="csv" id="csv1">Download for Excel</button></div>
 <div class="tools"><input id="q" type="search" placeholder="Search cake, customer, note or who added it" aria-label="Search"><select id="flt" aria-label="Show"><option value="">Everything</option><option value="order">Cake orders</option><option value="owe">Not fully paid</option><option value="uber">With Uber</option><option value="out">Expenses</option><option value="in">Other money in</option><option value="own">Owner's money</option></select></div><p class="s" id="cnt"></p><div id="list"></div></div></section></div>
+<div id="v-calendar" hidden><section><div class="card"><div class="cal" id="cg"></div></div></section><section><div class="card"><div class="head"><h2 id="dh"></h2><button id="da">Add on this day</button></div><div id="dl"></div></div></section></div>
 <div id="v-balance" hidden>
 <section class="cols"><div class="card"><h2>What the business has</h2><p class="s asof"></p><div id="bl"></div></div><div class="card"><h2>Where it came from</h2><p class="s asof"></p><div id="br"></div></div></section>
 <section><div class="card"><div class="head"><h2>Profit by month, <span id="yy"></span></h2><button class="csv" id="csv2">Download for Excel</button></div><div class="scroll"><table><thead><tr><th>Month</th><th>In</th><th>Ingredients</th><th>Uber</th><th>Other</th><th>Profit</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div></div></section>
@@ -133,7 +143,7 @@ const shift=(m,n)=>{const d=D(m+'-01');d.setMonth(d.getMonth()+n);return d.getFu
 // "45,50", "1 200", "1.200,50" -> grosze; '' -> 0; anything else -> null
 const parse=s=>{s=String(s).replace(/zł|pln|\s/gi,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return /^\d{1,8}(\.\d{1,2})?$/.test(s)?Math.round(s*100):null};
 
-let db=null,E=[],cfg={bank:0,cash:0},ready=false,cfgReady=false,month=today().slice(0,7),year=false,view='home',form=null,undo=null,tt;
+let db=null,E=[],P=[],sel=today(),cfg={bank:0,cash:0},ready=false,cfgReady=false,month=today().slice(0,7),year=false,view='home',form=null,undo=null,tt;
 
 // Every total in the app comes from fx(): what one entry does to the books.
 function fx(e){
@@ -160,11 +170,30 @@ function row(e,pay){const f=fx(e),net=e.t==='order'?f.in:e.t==='own'?f.own:e.t==
 const lines=(o,names,c,extra={})=>{const m=Math.max(1,...Object.values(o));return Object.keys(names).map(k=>[k,o[k]||0]).filter(([k,v])=>v||extra[k]!==undefined).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="ln"><span>${names[k]}</span><b class="num">${z(v)}</b><span class="bar"><i class="${c}" style="width:${v/m*100}%"></i></span>${extra[k]?`<small>${extra[k]}</small>`:''}</div>`).join('')};
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 
+// Advance orders and notes. They never touch the money until "Make it an order" is saved.
+const pt=p=>p.kind==='note'?(p.note||'Note'):(p.cake||'Cake order'),pk=p=>p.date+(p.time||'99');
+const dayName=d=>D(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+function prow(p,far){const t=today(),s=[p.kind==='note'?'':p.who,N(p.price)?'price '+z(p.price):'',p.kind==='note'?'':p.note].filter(Boolean).join(', ');
+  return `<div class="row ${p.done?'fin':''}"><button class="open" data-plan="${esc(p.id)}"><small>${far?esc(D(p.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})):''} ${esc(p.time||(far?'':'Any time'))}</small><span><b>${esc(pt(p))}</b><small>${esc(s)}</small>${who(p)?`<small>${esc(who(p))}</small>`:''}</span><span class="num"><small>${p.done?(p.order?'order made':'done'):p.date<t?'date has passed':p.date===t?'today':p.kind==='note'?'note':'advance order'}</small></span></button>${p.done?'':p.kind==='note'?`<button class="pay" data-done="${esc(p.id)}">Done</button>`:`<button class="pay" data-make="${esc(p.id)}">Make it an order</button>`}</div>`}
+function drawCal(){
+  const t=today(),A=[...P].sort((a,b)=>pk(a)<pk(b)?-1:1),up=A.filter(p=>!p.done);
+  $('upS').hidden=!up.length;$('up').innerHTML=up.slice(0,5).map(p=>prow(p,1)).join('');
+  if(view!=='calendar')return;
+  if(!sel.startsWith(month))sel=t.startsWith(month)?t:month+'-01';
+  const f=D(month+'-01'),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),c=A.filter(p=>p.date.startsWith(month)&&!p.done),o=c.filter(p=>p.kind!=='note').length,m=c.length-o,nm=mName(month,{month:'long'});
+  $('ttl').textContent=c.length?`${[o?pl(o,'cake'):'',m?pl(m,'note'):''].filter(Boolean).join(' and ')} planned in ${nm}`:`Nothing planned in ${nm} yet`;
+  $('cg').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span>${d}</span>`).join('')+'<span></span>'.repeat((f.getDay()+6)%7)+Array.from({length:n},(_,i)=>{const d=month+'-'+p2(i+1),L=A.filter(p=>p.date===d);
+    return `<button data-day="${d}" class="${d===t?'now ':''}${d===sel?'sel':''}" aria-label="${dayName(d)}${L.length?', '+L.length+' planned':''}"><b>${i+1}</b>${L.slice(0,2).map(p=>`<i class="${p.kind==='note'?'nt ':''}${p.done?'dn':''}">${esc(pt(p))}</i>`).join('')}${L.length>2?`<small>+${L.length-2}</small>`:''}</button>`}).join('');
+  const L=A.filter(p=>p.date===sel);$('dh').textContent=dayName(sel);$('dl').innerHTML=L.map(p=>prow(p)).join('')||'<p class="s">Nothing on this day. Add an advance order or a note.</p>';
+}
 function draw(){
   document.body.dataset.view=view;$('pn').textContent=pName();$('ym').textContent=year?'Show one month':'Show whole year';
-  for(const v of['home','entries','balance'])$('v-'+v).hidden=v!==view;
+  for(const v of['home','entries','calendar','balance'])$('v-'+v).hidden=v!==view;
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(!ready)return;
+  drawBooks();drawCal();
+}
+function drawBooks(){
   const L=E.filter(inP),s=sum(L),k=s.in-s.out,nm=year?pName():mName(month,{month:'long'});
   $('ttl').textContent=!L.length?`Nothing written down for ${nm} yet`:k>=0?`You earned ${z(k)} in ${nm}`:`You spent ${z(-k)} more than you got in ${nm}`;
   const m=Math.max(1,s.in,s.out);
@@ -205,23 +234,26 @@ function fillSet(){$('s-bank').value=inp(cfg.bank);$('s-cash').value=inp(cfg.cas
 // ---- form
 const F=(id,l,v,h='',half=1,x='inputmode="decimal" placeholder="0,00"')=>`<label class="f ${half?'h':''}">${l}<input id="${id}" value="${esc(v)}" autocomplete="off" ${x}>${h?`<small>${h}</small>`:''}</label>`;
 const R=(n,l,o,v,id='')=>`<fieldset ${id&&`id="${id}"`}><legend>${l}</legend><div class="chips">${Object.entries(o).map(([k,t])=>`<label><input type="radio" id="${n}-${k}" name="${n}" value="${k}" ${k===v?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+const CKS=()=>`<datalist id="cks">${[...new Set([...E.filter(x=>x.t==='order'&&x.cake).map(x=>x.cake),...FLAV])].slice(0,40).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
 const V=i=>$(i)?.value.trim()??'',C=n=>document.querySelector(`#fm [name=${n}]:checked`)?.value;
-function open(t,e){
-  const fresh=!e;form={t,id:e?.id||null,ref:e?.id||null,old:e||null,touched:!!e};e||={};
+function open(t,e,pre){
+  const fresh=!e;form={t,id:e?.id||null,ref:e?.id||null,old:e||null,touched:!!(e||pre),plan:pre?.plan||null};e||=pre||{};
   const last=k=>{const l=[...E].sort((a,b)=>N(b.at)-N(a.at)).find(x=>x[k]);return l?.[k]},from=e.from||last('from')||'bank',date=F('f-date','Date',e.date||today(),'',1,'type="date"');
   const st=fresh?'full':!N(e.paid)&&N(e.price)?'no':N(e.paid)<N(e.price)?'part':'full';
-  const body=t==='order'?F('f-cake','Cake',e.cake,'',1,'list="cks" placeholder="Vanilla Berry Dream"')+F('f-who','Customer',e.who,'',1,'placeholder="Name from WhatsApp"')+
+  const body=t==='plan'?R('pkind','What do you want to save?',{cake:'Advance order',note:'Note'},e.kind||'cake')+date+F('f-time','Time',e.time,'If you know it',1,'type="time"')+
+     `<div id="pk">${F('f-cake','Cake',e.cake,'',1,'list="cks" placeholder="Vanilla Berry Dream"')}${F('f-who','Customer',e.who,'',1,'placeholder="Name from WhatsApp"')}${F('f-price','Agreed price',inp(e.price),'Not counted as money yet',0)}${CKS()}</div><label class="f">Note<textarea id="f-note" rows="3" placeholder="Colour, writing on the cake, address">${esc(e.note)}</textarea></label>`
+   :t==='order'?F('f-cake','Cake',e.cake,'',1,'list="cks" placeholder="Vanilla Berry Dream"')+F('f-who','Customer',e.who,'',1,'placeholder="Name from WhatsApp"')+
      F('f-price','Price the customer pays',inp(e.price),'With delivery, if they pay for it')+date+
      R('pd','Is it paid?',{full:'Paid in full',part:'Deposit only',no:'Not paid yet'},st)+`<div id="dep">${F('f-paid','Deposit you got',st==='part'?inp(e.paid):'','',0)}</div>`+R('how','Paid by',HOW,e.how||'blik','hw')+
      F('f-uber','Uber delivery',inp(e.uber),'Leave empty for pickup')+F('f-pack','Box and extras',inp(e.pack))+F('f-note','Note',e.note,'',0,'')+
-     R('from','You paid these costs from',ACC,from)+`<div class="sum"><span>Left after Uber and box</span><span class="big" id="pf"></span></div><datalist id="cks">${[...new Set([...E.filter(x=>x.t==='order'&&x.cake).map(x=>x.cake),...FLAV])].slice(0,40).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`
+     R('from','You paid these costs from',ACC,from)+`<div class="sum"><span>Left after Uber and box</span><span class="big" id="pf"></span></div>${CKS()}`
    :t==='out'?R('cat','What was it for?',CAT,e.cat||'')+'<p class="s">Add flour, cream and fruit under Ingredients. Uber for a cake delivery goes on the cake order; use Uber here for other rides.</p>'+F('f-amt','Amount',inp(e.amount))+date+F('f-note','Note',e.note,'',0,'placeholder="Shop or what you bought"')+R('from','Paid from',ACC,from)
    :R('kind','What is it?',{in:'Other money in',ownin:'I put in my own money',ownout:'I took money for myself'},e.t==='own'?'own'+e.dir:'in')+'<p class="s">Your own money going in or out changes the balance, not the profit.</p>'+F('f-amt','Amount',inp(e.amount))+date+R('acc','Where?',HOW,e.t==='own'?(e.from==='cash'?'cash':'blik'):e.how||'blik')+F('f-note','Note',e.note,'',0,'');
-  $('fm').innerHTML=`<div class="top"><h2 id="dt">${fresh?{order:'New cake order',out:'New expense'}[t]||'Other money':'Change this entry'}</h2><button type="button" id="x" aria-label="Close without saving" title="Close">✕</button></div>${who(e)||me()?`<p class="s">${esc(who(e)||(fresh?'Adding as '+me():''))}</p>`:''}${body}<p class="err" id="fe" role="alert"></p><div class="end">${fresh?'':'<button type="button" id="del">Delete</button>'}<button type="button" id="no">Cancel</button><button class="main" id="ok">Save</button></div>`;
+  $('fm').innerHTML=`<div class="top"><h2 id="dt">${fresh?{order:'New cake order',out:'New expense',plan:'New on the calendar'}[t]||'Other money':'Change this entry'}</h2><button type="button" id="x" aria-label="Close without saving" title="Close">✕</button></div>${who(e)||me()?`<p class="s">${esc(who(e)||(fresh?'Adding as '+me():''))}</p>`:''}${body}<p class="err" id="fe" role="alert"></p><div class="end">${fresh?'':'<button type="button" id="del">Delete</button>'}<button type="button" id="no">Cancel</button><button class="main" id="ok">Save</button></div>`;
   live();if(!$('dlg').open)$('dlg').showModal()}
-function live(){if(form?.t!=='order')return;$('dep').hidden=C('pd')!=='part';$('hw').hidden=C('pd')==='no';
+function live(){if(form?.t==='plan')$('pk').hidden=C('pkind')==='note';if(form?.t!=='order')return;$('dep').hidden=C('pd')!=='part';$('hw').hidden=C('pd')==='no';
   const v=['f-price','f-uber','f-pack'].map(i=>parse(V(i)));$('pf').textContent=v.includes(null)?'…':z(v[0]-v[1]-v[2])}
-const vals=()=>Object.fromEntries([...$('fm').querySelectorAll('input')].filter(i=>i.type!=='radio'||i.checked).map(i=>i.type==='radio'?['@'+i.name,i.value]:[i.id,i.value]));
+const vals=()=>Object.fromEntries([...$('fm').querySelectorAll('input,textarea')].filter(i=>i.type!=='radio'||i.checked).map(i=>i.type==='radio'?['@'+i.name,i.value]:[i.id,i.value]));
 $('fm').addEventListener('input',e=>{if(e.target.id==='f-date')form.touched=true;live()});
 $('fm').addEventListener('click',e=>{if(e.target.id==='no'||e.target.id==='x')$('dlg').close();if(e.target.id==='del')remove()});
 $('dlg').addEventListener('close',()=>{form=null});
@@ -229,26 +261,34 @@ const why=e=>({quota_exceeded:'The storage is full, so this was not saved.',inva
 const NODB='Saving is not available here. Sign in first.';
 $('fm').addEventListener('submit',async ev=>{ev.preventDefault();const f=form;if(!f||f.busy)return;
   const bad=(i,m)=>{$('fe').textContent=m;$(i)?.focus()},money={};
-  for(const i of['f-price','f-paid','f-uber','f-pack','f-amt'])if($(i)&&(money[i]=parse(V(i)))===null&&!(i==='f-paid'&&C('pd')!=='part'))return bad(i,'Write the amount as a number, like 45,50.');
+  for(const i of['f-price','f-paid','f-uber','f-pack','f-amt'])if($(i)&&(money[i]=parse(V(i)))===null&&!(i==='f-paid'&&C('pd')!=='part')&&!(f.t==='plan'&&C('pkind')==='note'))return bad(i,'Write the amount as a number, like 45,50.');
   const date=f.touched?V('f-date'):today();if(!/^\d{4}-\d\d-\d\d$/.test(date))return bad('f-date','Choose a date.');
   let d;const base={date,note:V('f-note').slice(0,300),at:f.old?.at||Date.now(),by:f.old?f.old.by||'':me(),...(f.old&&me()?{edBy:me()}:{})};
-  if(f.t==='order'){const p=money['f-price'],st=C('pd'),dp=money['f-paid'];if(!p)return bad('f-price','Write the price of the cake.');
+  if(f.t==='plan'){const note=C('pkind')==='note';if(note&&!V('f-note'))return bad('f-note','Write your note.');if(!note&&!V('f-cake')&&!V('f-who')&&!V('f-note'))return bad('f-cake','Write the cake or the customer.');
+    d={kind:C('pkind'),time:V('f-time'),cake:note?'':V('f-cake').slice(0,80),who:note?'':V('f-who').slice(0,80),price:note?0:money['f-price']||0,done:!!f.old?.done,order:f.old?.order||'',...base,note:V('f-note').slice(0,1000)}}
+  else if(f.t==='order'){const p=money['f-price'],st=C('pd'),dp=money['f-paid'];if(!p)return bad('f-price','Write the price of the cake.');
     if(st==='part'&&(!dp||dp>=p))return bad('f-paid','The deposit must be more than 0 and less than the price.');
     d={t:'order',cake:V('f-cake').slice(0,80),who:V('f-who').slice(0,80),price:p,paid:st==='full'?p:st==='part'?dp:0,how:C('how'),uber:money['f-uber'],pack:money['f-pack'],from:C('from'),...base}}
   else{const a=money['f-amt'];if(f.t==='out'&&!C('cat'))return bad('cat-uber','Choose what the money was for.');if(!a)return bad('f-amt','Write the amount.');
     const k=C('kind');d=f.t==='out'?{t:'out',cat:C('cat'),amount:a,from:C('from'),...base}:k==='in'?{t:'in',amount:a,how:C('acc'),...base}:{t:'own',dir:k.slice(3),amount:a,from:C('acc')==='cash'?'cash':'bank',...base}}
   if(!db)return bad('',NODB);
   f.busy=true;$('ok').disabled=true;$('ok').textContent='Saving…';
-  try{const ref=f.ref?db.doc('entries/'+f.ref):db.collection('entries').doc();f.ref=ref.id;await ref.set(d);
-    if(form===f)$('dlg').close();if(!inP(d)){month=date.slice(0,7);draw()}toast('Saved')}
+  try{const ref=f.ref?db.doc(at(f)+f.ref):db.collection(at(f).slice(0,-1)).doc();f.ref=ref.id;await ref.set(d);if(f.plan)await db.doc('plans/'+f.plan).update({done:true,order:ref.id}).catch(()=>{});
+    if(form===f)$('dlg').close();if(f.t==='plan')sel=date;if(!inP(d)||f.t==='plan'){month=date.slice(0,7);draw()}toast('Saved')}
   catch(x){if(form===f){$('fe').textContent=why(x);$('ok').disabled=false;$('ok').textContent='Save'}}finally{f.busy=false}});
-async function remove(){const o=form?.old;if(!o||!db||form.busy)return;const{id,...d}=o;try{await db.doc('entries/'+id).delete();$('dlg').close();toast('Entry deleted',()=>db.doc('entries/'+id).set(d))}catch(x){if($('fe'))$('fe').textContent=why(x)}}
+const at=f=>f.t==='plan'?'plans/':'entries/';
+async function remove(){const o=form?.old;if(!o||!db||form.busy)return;const{id,...d}=o,p=at(form)+id;try{await db.doc(p).delete();$('dlg').close();toast('Deleted',()=>db.doc(p).set(d))}catch(x){if($('fe'))$('fe').textContent=why(x)}}
 function toast(m,u){undo=u||null;const t=$('toast');t.firstChild.textContent=m;t.lastChild.hidden=!u;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?9000:2500)}
 $('toast').lastChild.onclick=()=>{const u=undo;undo=null;$('toast').hidden=true;u?.().catch(x=>toast(why(x)))};
 document.querySelector('main').addEventListener('click',async ev=>{const o=ev.target.closest('.open'),p=ev.target.closest('.pay');
-  if(o){const e=E.find(x=>x.id===o.dataset.id);if(e)open(e.t==='own'?'in':e.t,e)}
-  if(p&&db){const e=E.find(x=>x.id===p.dataset.pay);if(!e)return;p.disabled=true;const was=e.paid;try{await db.doc('entries/'+e.id).update({paid:e.price,...(me()?{edBy:me()}:{})});toast('Marked as paid by '+(HOW[e.how]||'BLIK'),()=>db.doc('entries/'+e.id).update({paid:was}))}catch(x){p.disabled=false;toast(why(x))}}});
-$('a1').onclick=()=>open('order');$('a2').onclick=()=>open('out');$('a3').onclick=()=>open('in');$('all').onclick=()=>{location.hash='entries'};
+  const day=ev.target.closest('[data-day]'),dn=ev.target.closest('[data-done]'),mk=ev.target.closest('[data-make]');
+  if(day){sel=day.dataset.day;draw();document.querySelector(`[data-day="${sel}"]`)?.focus()}
+  if(mk){const x=P.find(q=>q.id===mk.dataset.make);if(x)open('order',null,{plan:x.id,cake:x.cake,who:x.who,price:x.price,note:x.note,date:x.date<today()?x.date:today()})}
+  if(dn&&db){const id=dn.dataset.done;dn.disabled=true;try{await db.doc('plans/'+id).update({done:true});toast('Marked as done',()=>db.doc('plans/'+id).update({done:false}))}catch(x){dn.disabled=false;toast(why(x))}}
+  if(o?.dataset.plan){const x=P.find(q=>q.id===o.dataset.plan);if(x)open('plan',x)}
+  else if(o){const e=E.find(x=>x.id===o.dataset.id);if(e)open(e.t==='own'?'in':e.t,e)}
+  if(p?.dataset.pay&&db){const e=E.find(x=>x.id===p.dataset.pay);if(!e)return;p.disabled=true;const was=e.paid;try{await db.doc('entries/'+e.id).update({paid:e.price,...(me()?{edBy:me()}:{})});toast('Marked as paid by '+(HOW[e.how]||'BLIK'),()=>db.doc('entries/'+e.id).update({paid:was}))}catch(x){p.disabled=false;toast(why(x))}}});
+$('a1').onclick=()=>open('order');$('a2').onclick=()=>open('out');$('a3').onclick=()=>open('in');$('a4').onclick=$('da').onclick=()=>open('plan',null,{date:sel});$('cal').onclick=()=>{location.hash='calendar'};$('all').onclick=()=>{location.hash='entries'};
 const go=n=>{month=shift(month,year?12*n:n);draw()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('ym').onclick=()=>{year=!year;draw()};
 $('q').oninput=$('flt').onchange=draw;
 $('set').addEventListener('submit',async e=>{e.preventDefault();const b=parse(V('s-bank')),c=parse(V('s-cash'));$('se').textContent='';if(b===null||c===null)return $('se').textContent='Write the amount as a number, like 450,00.';
@@ -261,11 +301,11 @@ document.querySelectorAll('.csv').forEach(b=>{b.hidden=true;b.onclick=async()=>{
   try{await dl.save({filename:`sweet-bento-${y}.csv`,data:'\ufeff'+rows.map(r=>r.join(';')).join('\r\n')})}catch(x){if(x?.code!=='user_declined'&&x?.code!=='declined')toast('The file was not saved.')}}});
 let dl=null;
 const say=m=>{$('note').hidden=!m;$('note').firstChild.textContent=m||''};
-const route=()=>{const h=location.hash.slice(1);view=['home','entries','balance'].includes(h)?h:'home';draw()};addEventListener('hashchange',route);
+const route=()=>{const h=location.hash.slice(1);view=['home','entries','calendar','balance'].includes(h)?h:'home';if(view==='calendar')year=false;draw()};addEventListener('hashchange',route);
 function start(s){
   if(s?.month){month=s.month;year=!!s.year}fillSet();route();
   if(s?.q)$('q').value=s.q;if(s?.flt)$('flt').value=s.flt;
-  let keep=s?.form;const back=()=>{if(!keep)return;const k=keep;keep=null;const e=k.id?E.find(x=>x.id===k.id):null;if(k.id&&!e)return;open(k.t,e);form.ref=k.ref;form.touched=k.touched;for(const i in k.v){if(i[0]==='@'){const r=$(i.slice(1)+'-'+k.v[i]);if(r)r.checked=true}else if($(i))$(i).value=k.v[i]}live()};
+  let keep=s?.form;const back=()=>{if(!keep)return;const k=keep;keep=null;const e=k.id?(k.t==='plan'?P:E).find(x=>x.id===k.id):null;if(k.id&&!e)return;open(k.t,e);form.ref=k.ref;form.touched=k.touched;for(const i in k.v){if(i[0]==='@'){const r=$(i.slice(1)+'-'+k.v[i]);if(r)r.checked=true}else if($(i))$(i).value=k.v[i]}live()};
   if(!window.claude?.use){$('ttl').textContent='Your bakery books';say(NODB);return}
   claude.use('downloads').then(d=>{dl=d;if(d)document.querySelectorAll('.csv').forEach(b=>b.hidden=false)}).catch(()=>{});
   let slow;const wait=()=>slow=setTimeout(()=>say('Your books are taking a while to open. Check your internet; this will catch up by itself.'),10000);
@@ -274,6 +314,7 @@ function start(s){
     d.collection('entries').onSnapshot(q=>{E=q.docs.map(x=>({...x.data(),id:x.id})).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
       if(!q.metadata.fromCache){clearTimeout(slow);say('')}
       if(E.length||!q.metadata.fromCache){ready=true;draw();back()}},er);
+    d.collection('plans').onSnapshot(q=>{P=q.docs.map(x=>({...x.data(),id:x.id})).filter(p=>/^\d{4}-\d\d-\d\d$/.test(p.date));draw()},er);
     let first=true;d.doc('settings/main').onSnapshot(x=>{const v=x.data();if(v)cfg={bank:N(v.bank),cash:N(v.cash)};if(!x.metadata.fromCache)cfgReady=true;if(first||!$('set').contains(document.activeElement))fillSet();if(cfgReady)first=false;draw()},er)}).catch(()=>{clearTimeout(slow);say(NODB)})}
 window.claude?.hot?.snapshot?.(()=>({month,year,q:$('q').value,flt:$('flt').value,form:form?{t:form.t,id:form.id,ref:form.ref,touched:form.touched,v:vals()}:null}));
 if(window.claude?.hot?.ready)claude.hot.ready(start);else start(window.claude?.hot?.data??{});

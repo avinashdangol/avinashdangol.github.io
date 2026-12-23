@@ -35,17 +35,19 @@ else {
 
   go.onclick = async () => {
     const google = new GoogleAuthProvider(); google.setCustomParameters({ prompt: 'select_account' });
-    go.disabled = true;
+    // The button stays clickable: a blocked or lost Google window must never leave it stuck.
+    msg.textContent = 'Choose your account in the Google window. If no window opened, open this page in Chrome or Safari.';
     try { await signInWithPopup(auth, google); }
     catch (e) {
-      if (!/popup-closed|cancelled-popup/.test(e?.code)) show({
+      if (/cancelled-popup/.test(e?.code)) return;
+      show({
+        'auth/popup-closed-by-user': 'The Google window was closed before you finished. Click the button to try again.',
         'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this page and try again.',
         'auth/unauthorized-domain': 'This website is not on the allowed list in Firebase yet.',
         'auth/operation-not-allowed': 'Google sign-in is not switched on in Firebase yet.',
         'auth/network-request-failed': 'No connection. Check your internet and try again.'
       }[e?.code] || 'Sign-in did not work. If you opened this inside WhatsApp, open it in Chrome or Safari instead.', true, false);
     }
-    go.disabled = false;
   };
   // A reload clears every number from the page after signing out.
   out.onclick = $('who').onclick = async () => { await signOut(auth); location.reload(); };

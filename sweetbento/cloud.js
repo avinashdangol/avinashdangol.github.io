@@ -1,6 +1,6 @@
 // Google sign-in and private storage. Who may read or write is enforced by the Firestore rules, not by this file.
-import { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
-  getFirestore, doc, collection, getDocFromServer, setDoc, updateDoc, deleteDoc, onSnapshot } from './firebase.js';
+import { initializeApp, getAuth, GoogleAuthProvider, signInWithCredential, signOut, onAuthStateChanged,
+  getFirestore, doc, collection, getDocFromServer, setDoc, updateDoc, deleteDoc, onSnapshot } from './firebase.js?v=3';
 
 const $ = id => document.getElementById(id), gate = $('gate'), msg = $('gm'), go = $('gin'), out = $('gout');
 const show = (text, canSignIn, canSignOut) => {
@@ -33,27 +33,36 @@ else {
     })
   };
 
-  go.onclick = async () => {
-    const google = new GoogleAuthProvider(); google.setCustomParameters({ prompt: 'select_account' });
-    // The button stays clickable: a blocked or lost Google window must never leave it stuck.
-    msg.textContent = 'Choose your account in the Google window. If no window opened, open this page in Chrome or Safari.';
-    try { await signInWithPopup(auth, google); }
-    catch (e) {
-      if (/cancelled-popup/.test(e?.code)) return;
-      show({
-        'auth/popup-closed-by-user': 'The Google window was closed before you finished. Click the button to try again.',
-        'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this page and try again.',
-        'auth/unauthorized-domain': 'This website is not on the allowed list in Firebase yet.',
-        'auth/operation-not-allowed': 'Google sign-in is not switched on in Firebase yet.',
-        'auth/network-request-failed': 'No connection. Check your internet and try again.'
-      }[e?.code] || 'Sign-in did not work. If you opened this inside WhatsApp, open it in Chrome or Safari instead.', true, false);
-    }
+  // Google opens on this same page and sends the person back here, so there is no pop-up window to block.
+  const KEY = 'sweetbento-signin', here = location.origin + location.pathname.replace(/index\.html$/, '');
+  go.onclick = () => {
+    const state = crypto.randomUUID();
+    try { sessionStorage.setItem(KEY, state); } catch { return show('This browser blocks sign-in storage. Turn off private mode and try again.', true, false); }
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+      client_id: cfg.googleClientId, redirect_uri: here, response_type: 'token', scope: 'openid email profile', prompt: 'select_account', state
+    }));
   };
+  const back = new URLSearchParams(location.hash.slice(1));
+  let returning = false, problem = '';
+  if (back.has('state')) {
+    let want = null;
+    try { want = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch { /* treated as no match */ }
+    history.replaceState(null, '', here);
+    // Only accept an answer to a sign-in that this tab started.
+    if (want && back.get('state') === want && back.has('access_token')) {
+      returning = true;
+      signInWithCredential(auth, GoogleAuthProvider.credential(null, back.get('access_token'))).catch(e => {
+        returning = false;
+        show(e?.code === 'auth/network-request-failed' ? 'No connection. Check your internet and try again.' : 'Sign-in did not finish. Please try again.', true, false);
+      });
+    } else problem = back.get('error') === 'access_denied' ? 'Sign-in was cancelled. Click the button to try again.' : 'Sign-in did not finish. Please try again.';
+  }
+
   // A reload clears every number from the page after signing out.
   out.onclick = $('who').onclick = async () => { await signOut(auth); location.reload(); };
 
   onAuthStateChanged(auth, async user => {
-    if (!user) { if (opened) location.reload(); else show('Sign in with your Google account to open the books.', true, false); return; }
+    if (!user) { if (opened) location.reload(); else if (returning) show('Signing you in…', false, false); else show(problem || 'Sign in with your Google account to open the books.', true, false); return; }
     show('Opening your books…', false, false);
     try {
       await getDocFromServer(doc(fs, 'settings/main'));

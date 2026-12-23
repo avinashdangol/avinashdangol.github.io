@@ -101,7 +101,7 @@ footer{padding-block:32px 40px;color:var(--soft);font-size:14px}
 <section><div class="card"><div class="head"><h2>Latest entries</h2><button id="all">See all</button></div><div id="last"></div></div></section>
 </div>
 <div id="v-entries" hidden><section><div class="card"><div class="head"><h2>All entries</h2><button class="csv" id="csv1">Download for Excel</button></div>
-<div class="tools"><input id="q" type="search" placeholder="Search cake, customer or note" aria-label="Search"><select id="flt" aria-label="Show"><option value="">Everything</option><option value="order">Cake orders</option><option value="owe">Not fully paid</option><option value="uber">With Uber</option><option value="out">Expenses</option><option value="in">Other money in</option><option value="own">Owner's money</option></select></div><p class="s" id="cnt"></p><div id="list"></div></div></section></div>
+<div class="tools"><input id="q" type="search" placeholder="Search cake, customer, note or who added it" aria-label="Search"><select id="flt" aria-label="Show"><option value="">Everything</option><option value="order">Cake orders</option><option value="owe">Not fully paid</option><option value="uber">With Uber</option><option value="out">Expenses</option><option value="in">Other money in</option><option value="own">Owner's money</option></select></div><p class="s" id="cnt"></p><div id="list"></div></div></section></div>
 <div id="v-balance" hidden>
 <section class="cols"><div class="card"><h2>What the business has</h2><p class="s asof"></p><div id="bl"></div></div><div class="card"><h2>Where it came from</h2><p class="s asof"></p><div id="br"></div></div></section>
 <section><div class="card"><div class="head"><h2>Profit by month, <span id="yy"></span></h2><button class="csv" id="csv2">Download for Excel</button></div><div class="scroll"><table><thead><tr><th>Month</th><th>In</th><th>Ingredients</th><th>Uber</th><th>Other</th><th>Profit</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div></div></section>
@@ -116,7 +116,7 @@ footer{padding-block:32px 40px;color:var(--soft);font-size:14px}
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <script src="config.js?v=3"></script>
 <script src="bridge.js"></script>
-<script type="module" src="cloud.js?v=3"></script>
+<script type="module" src="cloud.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -153,9 +153,10 @@ const inP=e=>String(e.date).startsWith(year?month.slice(0,4):month);
 const pName=()=>year?month.slice(0,4):mName(month);
 
 const title=e=>e.t==='order'?(e.cake||'Cake order'):e.t==='out'?(CAT[e.cat]||'Other'):e.t==='in'?'Other money in':e.dir==='out'?'Owner took money out':'Owner put money in';
+const me=()=>String(window.booksUser||'').slice(0,60),who=e=>[e.by?'Added by '+e.by:'',e.edBy&&e.edBy!==e.by?'changed by '+e.edBy:''].filter(Boolean).join(', ');
 function row(e,pay){const f=fx(e),net=e.t==='order'?f.in:e.t==='own'?f.own:e.t==='out'?-N(e.amount):f.in;
   const s=[e.who,e.t==='order'&&N(e.uber)?'Uber '+z(e.uber):'',e.t==='order'&&N(e.pack)?'box '+z(e.pack):'',e.t==='order'||e.t==='in'?(net?HOW[e.how]:''):ACC[e.from],e.note].filter(Boolean).join(', ');
-  return `<div class="row"><button class="open" data-id="${esc(e.id)}"><small>${esc(D(e.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</small><span><b>${esc(title(e))}</b><small>${esc(s)}</small></span><span class="num">${net>0?'+':''}${z(net)}${f.owed?`<small>owes ${z(f.owed)}</small>`:e.t==='order'&&left(e)!==N(e.price)?`<small>${z(left(e))} after costs</small>`:''}</span></button>${pay&&f.owed?`<button class="pay" data-pay="${esc(e.id)}">Mark paid</button>`:''}</div>`}
+  return `<div class="row"><button class="open" data-id="${esc(e.id)}"><small>${esc(D(e.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</small><span><b>${esc(title(e))}</b><small>${esc(s)}</small>${who(e)?`<small>${esc(who(e))}</small>`:''}</span><span class="num">${net>0?'+':''}${z(net)}${f.owed?`<small>owes ${z(f.owed)}</small>`:e.t==='order'&&left(e)!==N(e.price)?`<small>${z(left(e))} after costs</small>`:''}</span></button>${pay&&f.owed?`<button class="pay" data-pay="${esc(e.id)}">Mark paid</button>`:''}</div>`}
 const lines=(o,names,c,extra={})=>{const m=Math.max(1,...Object.values(o));return Object.keys(names).map(k=>[k,o[k]||0]).filter(([k,v])=>v||extra[k]!==undefined).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="ln"><span>${names[k]}</span><b class="num">${z(v)}</b><span class="bar"><i class="${c}" style="width:${v/m*100}%"></i></span>${extra[k]?`<small>${extra[k]}</small>`:''}</div>`).join('')};
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 
@@ -186,7 +187,7 @@ function draw(){
   $('last').innerHTML=S.slice(0,6).map(e=>row(e)).join('')||'<p class="s">Your entries will appear here. Start with your last cake order.</p>';
   // entries
   const q=$('q').value.trim().toLowerCase(),fl=$('flt').value,wide=q||fl==='owe';
-  const R=S.filter(e=>(wide||inP(e))&&(!q||[title(e),e.who,e.note].join(' ').toLowerCase().includes(q))&&(!fl||(fl==='owe'?fx(e).owed:fl==='uber'?fx(e).p.uber:e.t===fl)));
+  const R=S.filter(e=>(wide||inP(e))&&(!q||[title(e),e.who,e.note,e.by].join(' ').toLowerCase().includes(q))&&(!fl||(fl==='owe'?fx(e).owed:fl==='uber'?fx(e).p.uber:e.t===fl)));
   $('cnt').textContent=`${R.length} ${R.length===1?'entry':'entries'} in ${wide?'all months':pName()}${R.length>300?', showing the newest 300':''}`;$('list').innerHTML=R.slice(0,300).map(e=>row(e,1)).join('');
   // balance
   const end=year?month.slice(0,4)+'-12-31':month+'-31',now=today(),B=sum(E.filter(e=>e.date<=end)),bank=N(cfg.bank)+B.bank,cash=N(cfg.cash)+B.cash;
@@ -216,7 +217,7 @@ function open(t,e){
      R('from','You paid these costs from',ACC,from)+`<div class="sum"><span>Left after Uber and box</span><span class="big" id="pf"></span></div><datalist id="cks">${[...new Set([...E.filter(x=>x.t==='order'&&x.cake).map(x=>x.cake),...FLAV])].slice(0,40).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`
    :t==='out'?R('cat','What was it for?',CAT,e.cat||'')+'<p class="s">Add flour, cream and fruit under Ingredients. Uber for a cake delivery goes on the cake order; use Uber here for other rides.</p>'+F('f-amt','Amount',inp(e.amount))+date+F('f-note','Note',e.note,'',0,'placeholder="Shop or what you bought"')+R('from','Paid from',ACC,from)
    :R('kind','What is it?',{in:'Other money in',ownin:'I put in my own money',ownout:'I took money for myself'},e.t==='own'?'own'+e.dir:'in')+'<p class="s">Your own money going in or out changes the balance, not the profit.</p>'+F('f-amt','Amount',inp(e.amount))+date+R('acc','Where?',HOW,e.t==='own'?(e.from==='cash'?'cash':'blik'):e.how||'blik')+F('f-note','Note',e.note,'',0,'');
-  $('fm').innerHTML=`<div class="top"><h2 id="dt">${fresh?{order:'New cake order',out:'New expense'}[t]||'Other money':'Change this entry'}</h2><button type="button" id="x" aria-label="Close without saving" title="Close">✕</button></div>${body}<p class="err" id="fe" role="alert"></p><div class="end">${fresh?'':'<button type="button" id="del">Delete</button>'}<button type="button" id="no">Cancel</button><button class="main" id="ok">Save</button></div>`;
+  $('fm').innerHTML=`<div class="top"><h2 id="dt">${fresh?{order:'New cake order',out:'New expense'}[t]||'Other money':'Change this entry'}</h2><button type="button" id="x" aria-label="Close without saving" title="Close">✕</button></div>${who(e)||me()?`<p class="s">${esc(who(e)||(fresh?'Adding as '+me():''))}</p>`:''}${body}<p class="err" id="fe" role="alert"></p><div class="end">${fresh?'':'<button type="button" id="del">Delete</button>'}<button type="button" id="no">Cancel</button><button class="main" id="ok">Save</button></div>`;
   live();if(!$('dlg').open)$('dlg').showModal()}
 function live(){if(form?.t!=='order')return;$('dep').hidden=C('pd')!=='part';$('hw').hidden=C('pd')==='no';
   const v=['f-price','f-uber','f-pack'].map(i=>parse(V(i)));$('pf').textContent=v.includes(null)?'…':z(v[0]-v[1]-v[2])}
@@ -226,27 +227,27 @@ $('fm').addEventListener('click',e=>{if(e.target.id==='no'||e.target.id==='x')$(
 $('dlg').addEventListener('close',()=>{form=null});
 const why=e=>({quota_exceeded:'The storage is full, so this was not saved.',invalid_argument:'You can look at these books but not change them. Ask the owner for access.',resource_exhausted:'Too many changes at once. Wait a moment and press Save again.'}[e?.code]||'This was not saved. Check your internet and press Save again.');
 const NODB='Saving is not available here. Sign in first.';
-$('fm').addEventListener('submit',async ev=>{ev.preventDefault();const me=form;if(!me||me.busy)return;
+$('fm').addEventListener('submit',async ev=>{ev.preventDefault();const f=form;if(!f||f.busy)return;
   const bad=(i,m)=>{$('fe').textContent=m;$(i)?.focus()},money={};
   for(const i of['f-price','f-paid','f-uber','f-pack','f-amt'])if($(i)&&(money[i]=parse(V(i)))===null&&!(i==='f-paid'&&C('pd')!=='part'))return bad(i,'Write the amount as a number, like 45,50.');
-  const date=me.touched?V('f-date'):today();if(!/^\d{4}-\d\d-\d\d$/.test(date))return bad('f-date','Choose a date.');
-  let d;const base={date,note:V('f-note').slice(0,300),at:me.old?.at||Date.now()};
-  if(me.t==='order'){const p=money['f-price'],st=C('pd'),dp=money['f-paid'];if(!p)return bad('f-price','Write the price of the cake.');
+  const date=f.touched?V('f-date'):today();if(!/^\d{4}-\d\d-\d\d$/.test(date))return bad('f-date','Choose a date.');
+  let d;const base={date,note:V('f-note').slice(0,300),at:f.old?.at||Date.now(),by:f.old?f.old.by||'':me(),...(f.old&&me()?{edBy:me()}:{})};
+  if(f.t==='order'){const p=money['f-price'],st=C('pd'),dp=money['f-paid'];if(!p)return bad('f-price','Write the price of the cake.');
     if(st==='part'&&(!dp||dp>=p))return bad('f-paid','The deposit must be more than 0 and less than the price.');
     d={t:'order',cake:V('f-cake').slice(0,80),who:V('f-who').slice(0,80),price:p,paid:st==='full'?p:st==='part'?dp:0,how:C('how'),uber:money['f-uber'],pack:money['f-pack'],from:C('from'),...base}}
-  else{const a=money['f-amt'];if(me.t==='out'&&!C('cat'))return bad('cat-uber','Choose what the money was for.');if(!a)return bad('f-amt','Write the amount.');
-    const k=C('kind');d=me.t==='out'?{t:'out',cat:C('cat'),amount:a,from:C('from'),...base}:k==='in'?{t:'in',amount:a,how:C('acc'),...base}:{t:'own',dir:k.slice(3),amount:a,from:C('acc')==='cash'?'cash':'bank',...base}}
+  else{const a=money['f-amt'];if(f.t==='out'&&!C('cat'))return bad('cat-uber','Choose what the money was for.');if(!a)return bad('f-amt','Write the amount.');
+    const k=C('kind');d=f.t==='out'?{t:'out',cat:C('cat'),amount:a,from:C('from'),...base}:k==='in'?{t:'in',amount:a,how:C('acc'),...base}:{t:'own',dir:k.slice(3),amount:a,from:C('acc')==='cash'?'cash':'bank',...base}}
   if(!db)return bad('',NODB);
-  me.busy=true;$('ok').disabled=true;$('ok').textContent='Saving…';
-  try{const ref=me.ref?db.doc('entries/'+me.ref):db.collection('entries').doc();me.ref=ref.id;await ref.set(d);
-    if(form===me)$('dlg').close();if(!inP(d)){month=date.slice(0,7);draw()}toast('Saved')}
-  catch(x){if(form===me){$('fe').textContent=why(x);$('ok').disabled=false;$('ok').textContent='Save'}}finally{me.busy=false}});
+  f.busy=true;$('ok').disabled=true;$('ok').textContent='Saving…';
+  try{const ref=f.ref?db.doc('entries/'+f.ref):db.collection('entries').doc();f.ref=ref.id;await ref.set(d);
+    if(form===f)$('dlg').close();if(!inP(d)){month=date.slice(0,7);draw()}toast('Saved')}
+  catch(x){if(form===f){$('fe').textContent=why(x);$('ok').disabled=false;$('ok').textContent='Save'}}finally{f.busy=false}});
 async function remove(){const o=form?.old;if(!o||!db||form.busy)return;const{id,...d}=o;try{await db.doc('entries/'+id).delete();$('dlg').close();toast('Entry deleted',()=>db.doc('entries/'+id).set(d))}catch(x){if($('fe'))$('fe').textContent=why(x)}}
 function toast(m,u){undo=u||null;const t=$('toast');t.firstChild.textContent=m;t.lastChild.hidden=!u;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?9000:2500)}
 $('toast').lastChild.onclick=()=>{const u=undo;undo=null;$('toast').hidden=true;u?.().catch(x=>toast(why(x)))};
 document.querySelector('main').addEventListener('click',async ev=>{const o=ev.target.closest('.open'),p=ev.target.closest('.pay');
   if(o){const e=E.find(x=>x.id===o.dataset.id);if(e)open(e.t==='own'?'in':e.t,e)}
-  if(p&&db){const e=E.find(x=>x.id===p.dataset.pay);if(!e)return;p.disabled=true;const was=e.paid;try{await db.doc('entries/'+e.id).update({paid:e.price});toast('Marked as paid by '+(HOW[e.how]||'BLIK'),()=>db.doc('entries/'+e.id).update({paid:was}))}catch(x){p.disabled=false;toast(why(x))}}});
+  if(p&&db){const e=E.find(x=>x.id===p.dataset.pay);if(!e)return;p.disabled=true;const was=e.paid;try{await db.doc('entries/'+e.id).update({paid:e.price,...(me()?{edBy:me()}:{})});toast('Marked as paid by '+(HOW[e.how]||'BLIK'),()=>db.doc('entries/'+e.id).update({paid:was}))}catch(x){p.disabled=false;toast(why(x))}}});
 $('a1').onclick=()=>open('order');$('a2').onclick=()=>open('out');$('a3').onclick=()=>open('in');$('all').onclick=()=>{location.hash='entries'};
 const go=n=>{month=shift(month,year?12*n:n);draw()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('ym').onclick=()=>{year=!year;draw()};
 $('q').oninput=$('flt').onchange=draw;
@@ -256,7 +257,7 @@ $('set').addEventListener('submit',async e=>{e.preventDefault();const b=parse(V(
 // ---- Excel file (semicolons and decimal commas open correctly in Polish Excel)
 document.querySelectorAll('.csv').forEach(b=>{b.hidden=true;b.onclick=async()=>{const m=n=>(n/100).toFixed(2).replace('.',','),t=s=>{s=String(s??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
   const y=month.slice(0,4),L=E.filter(e=>String(e.date).startsWith(y)).sort((a,b)=>a.date<b.date?-1:1);
-  const rows=[['Date','Entry','Customer','Note','Paid by / from','Price','Money in','Money out','Ingredients','Uber','Box','Other cost','Still owed','Owner money'],...L.map(e=>{const f=fx(e);return[t(e.date),t(title(e)),t(e.who),t(e.note),t(e.how?HOW[e.how]:ACC[e.from]),m(N(e.price)),m(f.in),m(f.out),m(f.p.ingredients||0),m(f.p.uber||0),m(f.p.pack||0),m(f.out-(f.p.ingredients||0)-(f.p.uber||0)-(f.p.pack||0)),m(f.owed),m(f.own)]})];
+  const rows=[['Date','Entry','Customer','Note','Paid by / from','Price','Money in','Money out','Ingredients','Uber','Box','Other cost','Still owed','Owner money','Added by'],...L.map(e=>{const f=fx(e);return[t(e.date),t(title(e)),t(e.who),t(e.note),t(e.how?HOW[e.how]:ACC[e.from]),m(N(e.price)),m(f.in),m(f.out),m(f.p.ingredients||0),m(f.p.uber||0),m(f.p.pack||0),m(f.out-(f.p.ingredients||0)-(f.p.uber||0)-(f.p.pack||0)),m(f.owed),m(f.own),t(e.by)]})];
   try{await dl.save({filename:`sweet-bento-${y}.csv`,data:'\ufeff'+rows.map(r=>r.join(';')).join('\r\n')})}catch(x){if(x?.code!=='user_declined'&&x?.code!=='declined')toast('The file was not saved.')}}});
 let dl=null;
 const say=m=>{$('note').hidden=!m;$('note').firstChild.textContent=m||''};

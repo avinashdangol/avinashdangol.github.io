@@ -67,7 +67,7 @@ else {
     try {
       await getDocFromServer(doc(fs, 'settings/main'));
       gate.hidden = true; document.body.classList.remove('locked'); $('who').hidden = false;
-      opened = true; window.openBooks(db);
+      opened = true; window.booksUser = user.displayName || user.email.split('@')[0]; window.openBooks(db);
     } catch (e) {
       show(e?.code === 'permission-denied' ? `${user.email} is not allowed to open these books. Sign out and use an allowed account.` : 'The books could not be reached. Check your internet and reload the page.', false, true);
     }

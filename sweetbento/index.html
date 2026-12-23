@@ -71,6 +71,8 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:500;font-size:15px;paddi
 .chips :checked+span{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.chips :focus-visible+span{outline:3px solid var(--in);outline-offset:2px}
 .sum{background:var(--hero);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.sum .big{font-size:26px;white-space:nowrap}
 .end{display:flex;gap:10px;flex-wrap:wrap}.end .main{flex:1}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-22px -22px 0;padding:12px 12px 8px 22px}.top button{width:44px;padding:0;font-size:20px;line-height:1;flex:none}
+#fm .end{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:0 -22px -22px;padding:12px 22px}
 .err{color:var(--bad);font-weight:500}.err:empty{display:none}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:12px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{background:none;color:inherit;border-color:currentColor}
@@ -78,7 +80,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:500;font-size:15px;paddi
 footer{padding-block:32px 40px;color:var(--soft);font-size:14px}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.hero .w{grid-template-columns:minmax(0,1fr) 190px;gap:20px}}
 @media(max-width:600px){.hero .w{grid-template-columns:minmax(0,1fr)}.hero{padding-block:4px 26px}.hero img{width:132px;margin:auto;order:-1}.per{justify-content:center}.per b{min-width:7.6em}nav a{padding:10px 11px}
-.acts button{flex:1;padding-inline:10px}.acts .main{flex-basis:100%}body:not([data-view=home]) .hero img{display:none}.card{padding:18px 14px}.row{flex-wrap:wrap;gap:0}.row>.open{gap:8px;flex-basis:100%}.pay{margin:0 0 12px 4px}table,th{font-size:13px}th,td{padding-inline:3px}form{padding:18px 16px}}
+.acts button{flex:1;padding-inline:10px}.acts .main{flex-basis:100%}body:not([data-view=home]) .hero img{display:none}.card{padding:18px 14px}.row{flex-wrap:wrap;gap:0}.row>.open{gap:8px;flex-basis:100%}.pay{margin:0 0 12px 4px}table,th{font-size:13px}th,td{padding-inline:3px}form{padding:18px 16px}.top{margin:-18px -16px 0;padding-left:16px}#fm .end{margin:0 -16px -18px;padding-inline:16px}}
 #gate{position:fixed;inset:0;z-index:9;background:var(--hero);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;overflow:auto}#gate img{width:min(260px,60vw);height:auto}#gate p{max-width:24em;overflow-wrap:anywhere}#gate button{min-height:50px;padding-inline:26px}.locked{overflow:hidden}.locked>:not(#gate){visibility:hidden}
 </style></head><body class="locked">
 <div id="gate"><img src="logo.webp" alt="Sweet Bento Cake by SA" width="480" height="480"><h1>Sweet Bento money</h1><p id="gm" role="status">Loading…</p><button class="main" id="gin" hidden>Sign in with Google</button><button id="gout" hidden>Sign out</button></div>
@@ -214,13 +216,13 @@ function open(t,e){
      R('from','You paid these costs from',ACC,from)+`<div class="sum"><span>Left after Uber and box</span><span class="big" id="pf"></span></div><datalist id="cks">${[...new Set([...E.filter(x=>x.t==='order'&&x.cake).map(x=>x.cake),...FLAV])].slice(0,40).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`
    :t==='out'?R('cat','What was it for?',CAT,e.cat||'')+'<p class="s">Add flour, cream and fruit under Ingredients. Uber for a cake delivery goes on the cake order; use Uber here for other rides.</p>'+F('f-amt','Amount',inp(e.amount))+date+F('f-note','Note',e.note,'',0,'placeholder="Shop or what you bought"')+R('from','Paid from',ACC,from)
    :R('kind','What is it?',{in:'Other money in',ownin:'I put in my own money',ownout:'I took money for myself'},e.t==='own'?'own'+e.dir:'in')+'<p class="s">Your own money going in or out changes the balance, not the profit.</p>'+F('f-amt','Amount',inp(e.amount))+date+R('acc','Where?',HOW,e.t==='own'?(e.from==='cash'?'cash':'blik'):e.how||'blik')+F('f-note','Note',e.note,'',0,'');
-  $('fm').innerHTML=`<h2 id="dt">${fresh?{order:'New cake order',out:'New expense'}[t]||'Other money':'Change this entry'}</h2>${body}<p class="err" id="fe" role="alert"></p><div class="end">${fresh?'':'<button type="button" id="del">Delete</button>'}<button type="button" id="no">Cancel</button><button class="main" id="ok">Save</button></div>`;
+  $('fm').innerHTML=`<div class="top"><h2 id="dt">${fresh?{order:'New cake order',out:'New expense'}[t]||'Other money':'Change this entry'}</h2><button type="button" id="x" aria-label="Close without saving" title="Close">✕</button></div>${body}<p class="err" id="fe" role="alert"></p><div class="end">${fresh?'':'<button type="button" id="del">Delete</button>'}<button type="button" id="no">Cancel</button><button class="main" id="ok">Save</button></div>`;
   live();if(!$('dlg').open)$('dlg').showModal()}
 function live(){if(form?.t!=='order')return;$('dep').hidden=C('pd')!=='part';$('hw').hidden=C('pd')==='no';
   const v=['f-price','f-uber','f-pack'].map(i=>parse(V(i)));$('pf').textContent=v.includes(null)?'…':z(v[0]-v[1]-v[2])}
 const vals=()=>Object.fromEntries([...$('fm').querySelectorAll('input')].filter(i=>i.type!=='radio'||i.checked).map(i=>i.type==='radio'?['@'+i.name,i.value]:[i.id,i.value]));
 $('fm').addEventListener('input',e=>{if(e.target.id==='f-date')form.touched=true;live()});
-$('fm').addEventListener('click',e=>{if(e.target.id==='no')$('dlg').close();if(e.target.id==='del')remove()});
+$('fm').addEventListener('click',e=>{if(e.target.id==='no'||e.target.id==='x')$('dlg').close();if(e.target.id==='del')remove()});
 $('dlg').addEventListener('close',()=>{form=null});
 const why=e=>({quota_exceeded:'The storage is full, so this was not saved.',invalid_argument:'You can look at these books but not change them. Ask the owner for access.',resource_exhausted:'Too many changes at once. Wait a moment and press Save again.'}[e?.code]||'This was not saved. Check your internet and press Save again.');
 const NODB='Saving is not available here. Sign in first.';
